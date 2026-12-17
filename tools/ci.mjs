@@ -3,16 +3,18 @@
 //
 //   node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>]
 //     Pull request check. Lists the paths changed since the merge base and
-//     refuses the PR when it touches more than one theme folder, or anything
-//     outside themes/, examples/ and the docs. Repository files (tools/,
-//     schemas/, .github/, tests/ and the root config) may be changed only by
-//     the code owner: a loud notice says so. Validates each changed theme from
-//     the head commit (never from the working tree) and prints slug and hash.
+//     refuses the PR when it touches more than one folder across themes/ and
+//     packs/ together, or anything outside themes/, packs/, examples/ and the
+//     docs. Repository files (tools/, schemas/, .github/, tests/, the licence
+//     notices and the root config) may be changed only by the code owner: a
+//     loud notice says so. Validates each changed theme or pack from the head
+//     commit (never from the working tree) and prints its kind, slug and hash.
 //
 //   node tools/ci.mjs --release --base <before> --head <after> --out <dir>
-//     After a push to main. Validates every theme the push changed and writes
-//     <out>/<slug>/theme.json, <out>/<slug>/theme.json.canonical-sha256 and
-//     <out>/release.json. Writes nothing when any theme fails.
+//     After a push to main. Validates every theme and pack the push changed
+//     and writes <out>/themes/<slug>/theme.json, <out>/packs/<slug>/pack.json,
+//     each beside its .canonical-sha256, and <out>/release.json. Writes
+//     nothing when any of them fails.
 //
 // Exit codes: 0 passed, 1 refused or invalid, 2 usage or git error.
 
@@ -22,12 +24,19 @@ import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { changedPaths, readBlob, resolveBase, resolveCommit, treeEntry } from './lib/git.mjs';
 import { validateThemeBytes } from './lib/theme.mjs';
+import { validatePackBytes } from './lib/pack.mjs';
 import { contentHash } from './lib/canonical.mjs';
 
-const THEME_FILE = /^themes\/([^/]+)\/theme\.json$/;
-const THEME_FOLDER = /^themes\/([^/]+)\//;
+/** The two kinds of community folder: where they live, their one file, and its check. */
+const KINDS = {
+  theme: { dir: 'themes', file: 'theme.json', check: (bytes, folder) => { const r = validateThemeBytes(bytes, { folder }); return { value: r.theme, errors: r.errors }; } },
+  pack: { dir: 'packs', file: 'pack.json', check: (bytes, folder) => { const r = validatePackBytes(bytes, { folder }); return { value: r.pack, errors: r.errors }; } },
+};
 const DOCS = new Set(['README.md', 'CONTRIBUTING.md', 'SECURITY.md']);
-const OWNER_FILES = new Set(['package.json', 'LICENSE', '.gitignore', '.gitattributes', 'themes/LICENSE.md', 'themes/.gitkeep']);
+const OWNER_FILES = new Set([
+  'package.json', 'LICENSE', '.gitignore', '.gitattributes',
+  'themes/LICENSE.md', 'themes/.gitkeep', 'packs/LICENSE.md', 'packs/.gitkeep',
+]);
 const OWNER_DIRS = ['tools/', 'schemas/', '.github/', 'tests/'];
 
 /** Sort one changed path into a bucket. */
@@ -35,13 +44,11 @@ export function classify(path) {
   if (OWNER_FILES.has(path) || OWNER_DIRS.some((d) => path.startsWith(d))) {
     return { kind: 'owner' };
   }
-  const file = THEME_FILE.exec(path);
-  if (file) {
-    return { kind: 'theme', folder: file[1] };
-  }
-  const folder = THEME_FOLDER.exec(path);
-  if (folder) {
-    return { kind: 'theme-extra', folder: folder[1] };
+  for (const [kind, { dir, file }] of Object.entries(KINDS)) {
+    const m = new RegExp(`^${dir}/([^/]+)/(.+)$`).exec(path);
+    if (m) {
+      return { kind: m[2] === file ? kind : `${kind}-extra`, folder: m[1] };
+    }
   }
   if (DOCS.has(path) || path.startsWith('examples/')) {
     return { kind: 'community' };
@@ -60,24 +67,26 @@ const annotate = (level, title, message) => {
 };
 
 /**
- * Check one theme folder at a commit.
- * @returns {{ folder: string, status: 'ok' | 'removed' | 'invalid', slug?: string, hash?: string, bytes?: Buffer, errors?: object[] }}
+ * Check one theme or pack folder at a commit.
+ * @returns {{ kind: string, folder: string, path: string, status: 'ok' | 'removed' | 'invalid', slug?: string, hash?: string, bytes?: Buffer, errors?: object[] }}
  */
-function checkTheme(folder, head, cwd) {
-  const path = `themes/${folder}/theme.json`;
+function checkFolder(kind, folder, head, cwd) {
+  const { dir, file, check } = KINDS[kind];
+  const path = `${dir}/${folder}/${file}`;
+  const result = { kind, folder, path };
   const entry = treeEntry(head, path, cwd);
   if (!entry) {
-    return { folder, status: 'removed' };
+    return { ...result, status: 'removed' };
   }
   if (entry.type !== 'blob' || entry.mode !== '100644') {
-    return { folder, status: 'invalid', errors: [{ code: 'NOT_A_FILE', path: '', message: `${path} must be a plain file (mode 100644), found mode ${entry.mode}` }] };
+    return { ...result, status: 'invalid', errors: [{ code: 'NOT_A_FILE', path: '', message: `${path} must be a plain file (mode 100644), found mode ${entry.mode}` }] };
   }
   const bytes = readBlob(entry.sha, cwd);
-  const { theme, errors } = validateThemeBytes(bytes, { folder });
+  const { value, errors } = check(bytes, folder);
   if (errors.length > 0) {
-    return { folder, status: 'invalid', errors };
+    return { ...result, status: 'invalid', errors };
   }
-  return { folder, status: 'ok', slug: theme.slug, hash: contentHash(theme), bytes };
+  return { ...result, status: 'ok', slug: value.slug, hash: contentHash(value), bytes };
 }
 
 export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, err = console.error } = {}) {
@@ -121,14 +130,16 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     log(`  ${q(p)}`);
   }
 
-  const buckets = { theme: new Set(), owner: [], outside: [], extra: [] };
+  const folders = new Map();
+  const buckets = { owner: [], outside: [], extra: [] };
   for (const p of paths) {
     const c = classify(p);
-    if (c.kind === 'theme') {
-      buckets.theme.add(c.folder);
-    } else if (c.kind === 'theme-extra') {
-      buckets.theme.add(c.folder);
-      buckets.extra.push(p);
+    if (KINDS[c.kind] || KINDS[c.kind.replace(/-extra$/, '')]) {
+      const kind = c.kind.replace(/-extra$/, '');
+      folders.set(`${KINDS[kind].dir}/${c.folder}`, { kind, folder: c.folder });
+      if (c.kind.endsWith('-extra')) {
+        buckets.extra.push({ path: p, kind });
+      }
     } else if (c.kind === 'owner') {
       buckets.owner.push(p);
     } else if (c.kind === 'outside') {
@@ -144,11 +155,11 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
   };
 
   if (!args.release) {
-    if (buckets.theme.size > 1) {
-      refuse(`this PR touches ${buckets.theme.size} theme folders (${[...buckets.theme].map(q).join(', ')}); a PR may change one theme folder only`);
+    if (folders.size > 1) {
+      refuse(`this PR touches ${folders.size} folders across themes/ and packs/ (${[...folders.keys()].map(q).join(', ')}); a PR may change one folder only`);
     }
     for (const p of buckets.outside) {
-      refuse(`${q(p)} is outside themes/, examples/ and the docs files`);
+      refuse(`${q(p)} is outside themes/, packs/, examples/ and the docs files`);
     }
     if (buckets.owner.length > 0) {
       const bar = '!'.repeat(72);
@@ -156,39 +167,39 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       for (const p of buckets.owner) {
         log(`!!!   ${q(p)}`);
       }
-      log(`!!! check.yml validates themes with the base branch's tools, so these changes do not judge themselves.\n${bar}\n`);
+      log(`!!! check.yml validates themes and packs with the base branch's tools, so these changes do not judge themselves.\n${bar}\n`);
       annotate('warning', 'Owner review needed', `changes repository files: ${buckets.owner.join(', ')}`);
     }
   }
-  for (const p of buckets.extra) {
-    refuse(`${q(p)}: a theme folder holds only theme.json (no images or other files in schema 1)`);
+  for (const { path, kind } of buckets.extra) {
+    refuse(`${q(path)}: a ${kind} folder holds only ${KINDS[kind].file} (no images or other files in schema 1)`);
   }
 
-  const results = [...buckets.theme].sort().map((folder) => checkTheme(folder, head, cwd));
+  const results = [...folders.keys()].sort().map((key) => checkFolder(folders.get(key).kind, folders.get(key).folder, head, cwd));
   for (const r of results) {
     if (r.status === 'ok') {
-      log(`ok       ${r.slug} ${r.hash}`);
+      log(`ok       ${r.kind.padEnd(5)} ${r.slug} ${r.hash}`);
     } else if (r.status === 'removed') {
-      log(`removed  ${q(r.folder)} (removing a folder does not unpublish it; the owner revokes it in Hyper Sheets)`);
+      log(`removed  ${r.kind.padEnd(5)} ${q(r.folder)} (removing a folder does not unpublish it; the owner revokes it in Hyper Sheets)`);
     } else {
       failed = true;
-      err(`invalid  themes/${q(r.folder)}/theme.json`);
+      err(`invalid  ${r.kind.padEnd(5)} ${q(r.path)}`);
       for (const e of r.errors) {
         err(`  ${e.code}${e.path ? ` ${e.path}` : ''}: ${e.message}`);
       }
-      annotate('error', `Invalid theme ${r.folder}`, r.errors.map((e) => e.code).join(', '));
+      annotate('error', `Invalid ${r.kind} ${r.folder}`, r.errors.map((e) => e.code).join(', '));
     }
   }
   if (results.length === 0) {
-    log('No theme changed.');
+    log('No theme or pack changed.');
   }
 
   if (process.env.GITHUB_STEP_SUMMARY) {
-    const rows = results.map((r) => `| \`${r.folder}\` | ${r.status} | ${r.hash ? `\`${r.hash}\`` : (r.errors ?? []).map((e) => e.code).join(', ')} |`);
+    const rows = results.map((r) => `| ${r.kind} | \`${r.folder}\` | ${r.status} | ${r.hash ? `\`${r.hash}\`` : (r.errors ?? []).map((e) => e.code).join(', ')} |`);
     const summary = [
-      `### Themes at ${head.slice(0, 12)}`,
+      `### Themes and packs at ${head.slice(0, 12)}`,
       '',
-      rows.length ? '| Folder | Status | Content hash or errors |\n| --- | --- | --- |\n' + rows.join('\n') : 'No theme changed.',
+      rows.length ? '| Kind | Folder | Status | Content hash or errors |\n| --- | --- | --- | --- |\n' + rows.join('\n') : 'No theme or pack changed.',
       buckets.owner.length && !args.release ? '\n**Owner review needed:** this change touches repository files.' : '',
       '',
     ].join('\n');
@@ -204,13 +215,15 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     if (ok.length > 0) {
       const out = resolve(args.out);
       for (const r of ok) {
-        mkdirSync(join(out, r.slug), { recursive: true });
-        writeFileSync(join(out, r.slug, 'theme.json'), r.bytes);
-        writeFileSync(join(out, r.slug, 'theme.json.canonical-sha256'), `${r.hash}\n`);
+        const { dir, file } = KINDS[r.kind];
+        mkdirSync(join(out, dir, r.slug), { recursive: true });
+        writeFileSync(join(out, dir, r.slug, file), r.bytes);
+        writeFileSync(join(out, dir, r.slug, `${file}.canonical-sha256`), `${r.hash}\n`);
       }
-      const manifest = { commit: head, themes: ok.map((r) => ({ slug: r.slug, hash: r.hash, path: `themes/${r.slug}/theme.json` })) };
+      const list = (kind) => ok.filter((r) => r.kind === kind).map((r) => ({ slug: r.slug, hash: r.hash, path: r.path }));
+      const manifest = { commit: head, themes: list('theme'), packs: list('pack') };
       writeFileSync(join(out, 'release.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-      log(`Wrote ${ok.length} theme(s) to ${out}`);
+      log(`Wrote ${manifest.themes.length} theme(s) and ${manifest.packs.length} pack(s) to ${out}`);
     }
   }
   return 0;

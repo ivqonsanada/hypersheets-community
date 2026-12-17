@@ -12,6 +12,8 @@ import { contentHash } from '../tools/lib/canonical.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const bawaan = readFileSync(join(here, 'fixtures/themes/bawaan/theme.json'), 'utf8');
 const themeAs = (slug) => JSON.stringify({ ...JSON.parse(bawaan), slug }, null, 2) + '\n';
+const sortBins = readFileSync(join(here, 'fixtures/packs/valid/sort-bins/pack.json'), 'utf8');
+const packAs = (slug) => JSON.stringify({ ...JSON.parse(sortBins), slug }, null, 2) + '\n';
 
 const ME = { name: 'Ana Pembuat', email: 'ana@example.com' };
 
@@ -47,6 +49,16 @@ function capture(fn, argv, cwd) {
 test('paths are sorted into the right buckets', () => {
   assert.deepEqual(classify('themes/teh-hijau/theme.json'), { kind: 'theme', folder: 'teh-hijau' });
   assert.deepEqual(classify('themes/teh-hijau/header.png'), { kind: 'theme-extra', folder: 'teh-hijau' });
+  assert.deepEqual(classify('packs/git-dasar/pack.json'), { kind: 'pack', folder: 'git-dasar' });
+  assert.deepEqual(classify('packs/git-dasar/cover.png'), { kind: 'pack-extra', folder: 'git-dasar' });
+  assert.deepEqual(classify('packs/git-dasar/sub/pack.json'), { kind: 'pack-extra', folder: 'git-dasar' });
+  assert.deepEqual(classify('packs/git-dasar/theme.json'), { kind: 'pack-extra', folder: 'git-dasar' });
+  assert.equal(classify('packs/LICENSE.md').kind, 'owner');
+  assert.equal(classify('packs/.gitkeep').kind, 'owner');
+  assert.equal(classify('schemas/pack.schema.json').kind, 'owner');
+  assert.equal(classify('examples/packs/git-dasar/pack.json').kind, 'community');
+  assert.equal(classify('packs/README.md').kind, 'outside');
+  assert.equal(classify('pack.json').kind, 'outside');
   assert.equal(classify('themes/LICENSE.md').kind, 'owner');
   assert.equal(classify('tools/ci.mjs').kind, 'owner');
   assert.equal(classify('.github/workflows/check.yml').kind, 'owner');
@@ -64,7 +76,7 @@ test('a PR with one valid theme passes and prints its slug and hash', () => {
     r.commit('add bawaan');
     const res = capture(ci, ['--base', r.base], r.dir);
     assert.equal(res.code, 0, res.err);
-    assert.match(res.out, new RegExp(`ok +bawaan ${contentHash(JSON.parse(bawaan))}`));
+    assert.match(res.out, new RegExp(`ok +theme +bawaan ${contentHash(JSON.parse(bawaan))}`));
   } finally {
     r.done();
   }
@@ -78,7 +90,7 @@ test('a PR touching two theme folders is refused', () => {
     r.commit('two themes');
     const res = capture(ci, ['--base', r.base], r.dir);
     assert.equal(res.code, 1);
-    assert.match(res.err, /REFUSED: this PR touches 2 theme folders/);
+    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/ and packs\/ \("themes\/dua", "themes\/satu"\)/);
   } finally {
     r.done();
   }
@@ -175,7 +187,7 @@ test('removing a theme is reported, not validated', () => {
     r.commit('remove bawaan');
     const res = capture(ci, ['--base', added], r.dir);
     assert.equal(res.code, 0, res.err);
-    assert.match(res.out, /removed +"bawaan"/);
+    assert.match(res.out, /removed +theme +"bawaan"/);
   } finally {
     r.done();
   }
@@ -190,12 +202,13 @@ test('release mode writes each changed theme with its hash, and nothing when one
     const head = r.commit('two themes');
     const res = capture(ci, ['--release', '--base', r.base, '--head', head, '--out', out], r.dir);
     assert.equal(res.code, 0, res.err);
-    const hash = readFileSync(join(out, 'satu/theme.json.canonical-sha256'), 'utf8').trim();
+    const hash = readFileSync(join(out, 'themes/satu/theme.json.canonical-sha256'), 'utf8').trim();
     assert.equal(hash, contentHash(JSON.parse(themeAs('satu'))));
-    assert.equal(readFileSync(join(out, 'dua/theme.json'), 'utf8'), themeAs('dua'));
+    assert.equal(readFileSync(join(out, 'themes/dua/theme.json'), 'utf8'), themeAs('dua'));
     const manifest = JSON.parse(readFileSync(join(out, 'release.json'), 'utf8'));
     assert.equal(manifest.commit, head);
     assert.deepEqual(manifest.themes.map((t) => t.slug), ['dua', 'satu']);
+    assert.deepEqual(manifest.packs, []);
 
     // a first push to main (before = all zeros) compares with the empty tree
     const first = capture(ci, ['--release', '--base', '0'.repeat(40), '--out', out], r.dir);
@@ -211,6 +224,157 @@ test('release mode writes each changed theme with its hash, and nothing when one
   } finally {
     r.done();
     rmSync(out, { recursive: true, force: true });
+  }
+});
+
+test('a PR with one valid pack passes and prints its kind, slug and hash', () => {
+  const r = repo();
+  try {
+    r.write('packs/memilah/pack.json', packAs('memilah'));
+    r.commit('add a pack');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, new RegExp(`ok +pack +memilah ${contentHash(JSON.parse(packAs('memilah')))}`));
+  } finally {
+    r.done();
+  }
+});
+
+test('a PR changing a theme and a pack, or two packs, is refused: one folder across themes/ and packs/', () => {
+  const r = repo();
+  try {
+    r.write('themes/bawaan/theme.json', bawaan);
+    r.write('packs/memilah/pack.json', packAs('memilah'));
+    r.commit('a theme and a pack');
+    let res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/ and packs\/ \("packs\/memilah", "themes\/bawaan"\)/);
+
+    const mid = r.g(['rev-parse', 'HEAD']);
+    r.write('packs/satu/pack.json', packAs('satu'));
+    r.write('packs/dua/pack.json', packAs('dua'));
+    r.commit('two packs');
+    res = capture(ci, ['--base', mid], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /touches 2 folders/);
+  } finally {
+    r.done();
+  }
+});
+
+test('a theme folder and a pack folder of the same name are still two folders', () => {
+  const r = repo();
+  try {
+    r.write('themes/sama/theme.json', themeAs('sama'));
+    r.write('packs/sama/pack.json', packAs('sama'));
+    r.commit('same name');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /touches 2 folders/);
+  } finally {
+    r.done();
+  }
+});
+
+test('an invalid pack fails with its error codes, read from the commit', () => {
+  const r = repo();
+  try {
+    r.write('packs/lain/pack.json', packAs('memilah'));
+    r.write('packs/README.md', '# not here\n');
+    r.commit('slug differs from folder');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /invalid +pack +"packs\/lain\/pack.json"/);
+    assert.match(res.err, /SLUG_FOLDER/);
+    assert.match(res.err, /"packs\/README.md" is outside themes\/, packs\/, examples\/ and the docs files/);
+  } finally {
+    r.done();
+  }
+});
+
+test('a file other than pack.json in a pack folder, or a link in its place, is refused', () => {
+  const r = repo();
+  try {
+    r.write('packs/memilah/pack.json', packAs('memilah'));
+    r.write('packs/memilah/cover.png', 'x');
+    r.commit('pack with a picture');
+    let res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /a pack folder holds only pack.json/);
+
+    const mid = r.g(['rev-parse', 'HEAD']);
+    mkdirSync(join(r.dir, 'packs/tautan'), { recursive: true });
+    symlinkSync('/etc/hosts', join(r.dir, 'packs/tautan/pack.json'));
+    r.commit('a link');
+    res = capture(ci, ['--base', mid], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /NOT_A_FILE/);
+  } finally {
+    r.done();
+  }
+});
+
+test('the pack licence notice and the schemas are owner-only, with the loud notice', () => {
+  const r = repo();
+  try {
+    r.write('packs/LICENSE.md', 'changed\n');
+    r.write('schemas/pack.schema.json', '{}\n');
+    r.commit('change the pack licence and schema');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /OWNER REVIEW NEEDED/);
+    assert.match(res.out, /!!! +"packs\/LICENSE.md"/);
+    assert.match(res.out, /!!! +"schemas\/pack.schema.json"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('removing a pack is reported, not validated', () => {
+  const r = repo();
+  try {
+    r.write('packs/memilah/pack.json', packAs('memilah'));
+    const added = r.commit('add');
+    r.g(['rm', '-q', 'packs/memilah/pack.json']);
+    r.commit('remove');
+    const res = capture(ci, ['--base', added], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /removed +pack +"memilah"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('release mode writes packs with their hashes beside themes, and nothing when a pack fails', () => {
+  const r = repo();
+  const out = mkdtempSync(join(tmpdir(), 'hs-out-'));
+  const out2 = mkdtempSync(join(tmpdir(), 'hs-out-'));
+  try {
+    r.write('themes/satu/theme.json', themeAs('satu'));
+    r.write('packs/memilah/pack.json', packAs('memilah'));
+    r.write('packs/sama/pack.json', packAs('sama'));
+    const head = r.commit('a theme and two packs');
+    const res = capture(ci, ['--release', '--base', r.base, '--head', head, '--out', out], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.equal(readFileSync(join(out, 'packs/memilah/pack.json'), 'utf8'), packAs('memilah'));
+    assert.equal(readFileSync(join(out, 'packs/memilah/pack.json.canonical-sha256'), 'utf8'), `${contentHash(JSON.parse(packAs('memilah')))}\n`);
+    const manifest = JSON.parse(readFileSync(join(out, 'release.json'), 'utf8'));
+    assert.deepEqual(manifest.themes.map((t) => t.path), ['themes/satu/theme.json']);
+    assert.deepEqual(manifest.packs, [
+      { slug: 'memilah', hash: contentHash(JSON.parse(packAs('memilah'))), path: 'packs/memilah/pack.json' },
+      { slug: 'sama', hash: contentHash(JSON.parse(packAs('sama'))), path: 'packs/sama/pack.json' },
+    ]);
+    assert.match(res.out, /Wrote 1 theme\(s\) and 2 pack\(s\)/);
+
+    r.write('packs/rusak/pack.json', packAs('memilah'));
+    const bad = r.commit('slug mismatch');
+    const failed = capture(ci, ['--release', '--base', head, '--head', bad, '--out', out2], r.dir);
+    assert.equal(failed.code, 1);
+    assert.ok(!existsSync(join(out2, 'release.json')));
+  } finally {
+    r.done();
+    rmSync(out, { recursive: true, force: true });
+    rmSync(out2, { recursive: true, force: true });
   }
 });
 
@@ -232,7 +396,7 @@ test('the ci script runs from the command line', () => {
     r.write('themes/bawaan/theme.json', bawaan);
     r.commit('add bawaan');
     const out = execFileSync(process.execPath, [join(here, '../tools/ci.mjs'), '--base', r.base], { cwd: r.dir }).toString();
-    assert.match(out, /ok +bawaan [0-9a-f]{64}/);
+    assert.match(out, /ok +theme +bawaan [0-9a-f]{64}/);
   } finally {
     r.done();
   }

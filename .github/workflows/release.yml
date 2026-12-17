@@ -1,6 +1,7 @@
-# After a merge to main: validate the themes the push changed and upload each
-# theme.json with its canonical hash as a build artifact. It holds no secret
-# and publishes nothing; Hyper Sheets pulls merged themes from its own side.
+# After a merge to main: validate the themes and packs the push changed and
+# upload each theme.json and pack.json with its canonical hash as a build
+# artifact. It holds no secret and publishes nothing; Hyper Sheets pulls merged
+# themes and packs from its own side.
 name: release
 
 on:
@@ -33,15 +34,15 @@ jobs:
       - name: Tests
         run: node --test
 
-      - name: Validate the changed themes and write them with their hashes
+      - name: Validate the changed themes and packs and write them with their hashes
         env:
           BEFORE_SHA: ${{ github.event.before }}
         run: node tools/ci.mjs --release --base "$BEFORE_SHA" --head "$GITHUB_SHA" --out "$RUNNER_TEMP/release"
 
-      - name: Upload the changed themes
+      - name: Upload the changed themes and packs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: themes-${{ github.sha }}
+          name: mods-${{ github.sha }}
           path: ${{ runner.temp }}/release/
           if-no-files-found: ignore
           retention-days: 90

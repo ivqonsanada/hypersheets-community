@@ -28,14 +28,14 @@ jobs:
         with:
           node-version: 22
 
-      # The themes are judged by the tools already on main, so a PR cannot
+      # Themes and packs are judged by the tools already on main, so a PR cannot
       # loosen the checks that run on itself.
       - name: Take the base branch's tools
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: git worktree add --detach "$RUNNER_TEMP/base-tools" "$BASE_SHA"
 
-      - name: Changed paths and themes (base branch's tools)
+      - name: Changed paths, themes and packs (base branch's tools)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: node "$RUNNER_TEMP/base-tools/tools/ci.mjs" --base "$BASE_SHA" --head HEAD
