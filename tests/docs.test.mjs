@@ -72,3 +72,16 @@ test('OWNER-SETUP names every setting the security review asked for', () => {
     assert.ok(text.includes(needle), needle);
   }
 });
+
+test('CONTRIBUTING gives the security-review rules in both languages', () => {
+  const text = read('CONTRIBUTING.md');
+  const [id, en] = text.split('\n## English\n');
+  for (const [part, needles] of [
+    [id, ['### Daftar untuk dibaca pemilik', 'folder baru ditolak', 'milik orang lain', 'karakter kontrol', '`examples/`', 'NFKC', 'U+200D', '`COLOR_HUE`', '| 1.25 |']],
+    [en, ['### A list for the owner to read', 'a new folder is refused', "someone else's theme or pack", 'control characters', '`examples/`', 'NFKC', 'U+200D', '`COLOR_HUE`', '| 1.25 |']],
+  ]) {
+    for (const needle of needles) {
+      assert.ok(part.includes(needle), needle);
+    }
+  }
+});

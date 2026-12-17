@@ -23,7 +23,7 @@ Paket adalah kumpulan pendek 3 sampai 30 soal latihan dalam empat jenis soal yan
 ### Cara tema dan paket masuk ke aplikasi
 
 1. Kamu membuka pull request yang mengubah satu folder saja, di `themes/` atau di `packs/`.
-2. CI mengecek skema, aturan tiap jenis (kontras untuk tema, aturan soal dan teks untuk paket), dan sign-off DCO di setiap commit.
+2. CI mengecek skema, aturan tiap jenis (kontras dan warna benar-salah untuk tema, aturan soal dan teks untuk paket), bahwa `author.github` adalah akun yang membuka PR, dan sign-off DCO di setiap commit.
 3. Pemilik Hyper Sheets membaca setiap PR sebelum apa pun dirilis.
 4. Setelah di-merge, Hyper Sheets menerbitkannya dari sisinya sendiri. Merge belum berarti terbit, dan yang sudah terbit bisa ditarik lagi.
 
@@ -56,7 +56,7 @@ A pack is a short set of 3 to 30 practice puzzles in four puzzle kinds the app a
 ### How a theme or a pack reaches the app
 
 1. You open a pull request that changes one folder only, in `themes/` or in `packs/`.
-2. CI checks the schema, the rules of each kind (contrast for themes, the puzzle and text rules for packs) and the DCO sign-off on every commit.
+2. CI checks the schema, the rules of each kind (contrast and the right and wrong colours for themes, the puzzle and text rules for packs), that `author.github` is the account that opened the PR, and the DCO sign-off on every commit.
 3. The Hyper Sheets owner reviews every PR before anything ships.
 4. After the merge, Hyper Sheets publishes it from its own side. A merge is not a release, and anything published can be withdrawn.
 

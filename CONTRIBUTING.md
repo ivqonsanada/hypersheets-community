@@ -7,7 +7,10 @@
 ### Sebelum mulai
 
 - Kamu harus berusia 18 tahun atau lebih untuk menerbitkan tema atau paket.
-- `author.github` di tema atau paketmu harus login GitHub milikmu sendiri, akun yang sama dengan yang membuka PR.
+- `author.github` di tema atau paketmu harus login GitHub milikmu sendiri, akun yang sama dengan yang membuka PR. CI mengeceknya (huruf besar dan kecil dianggap sama):
+  - folder baru ditolak kalau `author.github` bukan akun yang membuka PR;
+  - folder yang sudah ada di `main` hanya boleh diubah atau dihapus oleh pemiliknya, yaitu akun di `author.github` versi `main`, atau oleh pemilik repositori;
+  - kamu enggak bisa memindahkan tema atau paketmu ke login lain. Kalau login GitHub-mu berganti, minta pemilik repositori lewat issue.
 - Setiap PR dibaca oleh pemilik Hyper Sheets sebelum apa pun dirilis.
 
 ### Langkah
@@ -227,9 +230,15 @@ Dengan membuka PR, kamu melisensikan tema atau paketmu dengan CC BY 4.0 (lihat [
 
 ### Yang enggak diterima
 
-- PR yang mengubah lebih dari satu folder di `themes/` dan `packs/` (satu tema dan satu paket juga dihitung dua), atau berkas di luar `themes/`, `packs/`, `examples/`, dan dokumen.
+- PR yang mengubah lebih dari satu folder di `themes/` dan `packs/` (satu tema dan satu paket juga dihitung dua), atau berkas lain di luar `themes/` dan `packs/`.
 - Berkas lain di folder tema selain `theme.json`, atau di folder paket selain `pack.json` (gambar belum didukung di skema 1).
-- Perubahan pada `tools/`, `schemas/`, `.github/`, `tests/`, `themes/LICENSE.md`, dan `packs/LICENSE.md`: hanya pemilik repositori yang mengubahnya. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
+- Mengubah atau menghapus tema atau paket milik orang lain, atau `author.github` yang bukan login GitHub-mu sendiri.
+- Nama berkas atau folder yang berisi karakter kontrol (misalnya baris baru atau tab).
+- Perubahan pada `tools/`, `schemas/`, `.github/` (termasuk template PR), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, berkas `.md` lain di akar repositori, `themes/LICENSE.md`, dan `packs/LICENSE.md`: hanya pemilik repositori yang mengubahnya, dan CI memberi peringatan keras untuk itu. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
+
+### Daftar untuk dibaca pemilik
+
+CI juga mendaftar nama situs sosial (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@nama` akun, dan kata `dm`, `ig`, `wa`, `line`, `discord`, dan `telegram` di ringkasan CI, supaya pemilik membacanya dalam konteks. Daftar ini bukan penolakan: kebanyakan isinya wajar, misalnya "baris" dalam bahasa Inggris (line). Tapi tema dan paket enggak boleh dipakai untuk mengajak pelajar pindah ke aplikasi atau akun lain.
 
 ### Review dan penarikan
 
@@ -240,7 +249,10 @@ Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets
 ### Before you start
 
 - You must be 18 or over to publish a theme or a pack.
-- `author.github` in your theme or pack must be your own GitHub login, the same account that opens the PR.
+- `author.github` in your theme or pack must be your own GitHub login, the same account that opens the PR. CI checks it (letter case aside):
+  - a new folder is refused when `author.github` is not the account that opens the PR;
+  - a folder that already exists on `main` may be changed or removed only by its author, the account in `author.github` on `main`, or by the repository owner;
+  - you cannot hand your theme or pack to another login. If your GitHub login changes, ask the repository owner in an issue.
 - The Hyper Sheets owner reviews every PR before anything ships.
 
 ### Steps
@@ -378,9 +390,15 @@ By opening a PR you license your theme or pack under CC BY 4.0 (see [themes/LICE
 
 ### Not accepted
 
-- A PR that changes more than one folder across `themes/` and `packs/` (one theme plus one pack counts as two), or files outside `themes/`, `packs/`, `examples/` and the docs.
+- A PR that changes more than one folder across `themes/` and `packs/` (one theme plus one pack counts as two), or any other file outside `themes/` and `packs/`.
 - Any file in a theme folder other than `theme.json`, or in a pack folder other than `pack.json` (images are not supported in schema 1).
-- Changes to `tools/`, `schemas/`, `.github/`, `tests/`, `themes/LICENSE.md` and `packs/LICENSE.md`: only the repository owner changes those. To suggest a change there, open an issue first.
+- Changing or removing someone else's theme or pack, or an `author.github` that is not your own GitHub login.
+- File or folder names holding control characters (a newline or a tab, for example).
+- Changes to `tools/`, `schemas/`, `.github/` (the PR template included), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, any other `.md` file at the root, `themes/LICENSE.md` and `packs/LICENSE.md`: only the repository owner changes those, and CI gives a loud notice for them. To suggest a change there, open an issue first.
+
+### A list for the owner to read
+
+CI also lists social host names (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@handles`, and the words `dm`, `ig`, `wa`, `line`, `discord` and `telegram` in the CI summary, for the owner to read in context. The list is not a refusal: most of what it finds is harmless, such as "line" in English. But a theme or a pack may not be used to move learners to another app or account.
 
 ### Review and withdrawal
 

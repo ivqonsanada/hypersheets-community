@@ -11,7 +11,7 @@
 - [ ] `slug` sama dengan nama folder. / `slug` equals the folder name.
 - [ ] `node tools/validate.mjs` lolos untuk berkas itu. / passes for that file.
 - [ ] Setiap commit punya `Signed-off-by:` (`git commit -s`). / Every commit is signed off.
-- [ ] `author.github` adalah login GitHub saya sendiri. / `author.github` is my own GitHub login.
+- [ ] `author.github` adalah login GitHub saya sendiri, dan kalau folder ini sudah ada, folder itu milik saya. / `author.github` is my own GitHub login, and if this folder already exists, it is mine.
 - [ ] Saya berusia 18 tahun atau lebih. / I am 18 or over.
 - [ ] Saya berhak melisensikan karya ini dengan CC BY 4.0. / I have the right to license this work under CC BY 4.0.
 
