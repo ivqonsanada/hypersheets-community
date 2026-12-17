@@ -150,7 +150,7 @@ test('the text patterns refuse what the validator refuses', () => {
   const text = new RegExp(defs.string.pattern, 'u');
   const header = new RegExp(defs.brief.properties.id.pattern, 'u');
   const safe = new RegExp(defs.string.not.pattern, 'u');
-  for (const bad of ['a\u0007', 'a\t', 'a\u202e', 'a\u2028', 'a\u0085']) {
+  for (const bad of ['a\u0007', 'a\t', 'a\u202e', 'a\u2028', 'a\u0085', 'a\u200b', 'a\u00ad', 'a\ufeff', 'a\u{E0041}', 'a\ue000', 'a\u0378']) {
     assert.ok(!text.test(bad), JSON.stringify(bad));
     assert.ok(!header.test(bad), JSON.stringify(bad));
   }
@@ -158,10 +158,10 @@ test('the text patterns refuse what the validator refuses', () => {
     assert.ok(text.test(code), code);
     assert.ok(!header.test(code), code);
   }
-  for (const bad of ['https://x', 'www.x', 'WWW.x', 'a@b.co', '0812345678', 'wa.me/1', 'ke t.me/x', 'chat.whatsapp.com/x', 'discord.gg/x', 'discord.com/invite/x']) {
+  for (const bad of ['https://x', 'www.x', 'WWW.x', 'a@b.co', '0812345678', '0812 3456 7890', '+62-812-3456-7890', 'wa.me/1', 'ke t.me/x', 'chat.whatsapp.com/x', 'discord.gg/x', 'discord.com/invite/x']) {
     assert.ok(safe.test(bad), bad);
   }
-  for (const fine of ['logo@2x.png', 'foto@3X.JPEG', 'git.merge()', 'halo.txt', '@types/node', '123456789', 'Teh Hijau 🍵']) {
+  for (const fine of ['logo@2x.png', 'foto@3X.JPEG', 'git.merge()', 'halo.txt', '@types/node', '123456789', '192.0.2.1', '2026-12-18', 'Teh Hijau 🍵']) {
     assert.ok(!safe.test(fine), fine);
   }
 });
@@ -185,6 +185,8 @@ const validatorOnly = new Set([
   'match-right-count', 'match-pair-ref', 'match-pair-right-twice', 'match-pair-missing',
   'click-line-range', 'click-wrong-twice', 'click-decoy-wrong',
   'spec-id-across-lists', 'order-same-apart', 'order-same-all', 'click-all-wrong', 'click-decoy-twice',
+  // a schema pattern cannot normalise to NFKC first
+  'text-fullwidth-url',
 ]);
 
 test('the schema refuses every failing fixture except those only the validator can judge', () => {

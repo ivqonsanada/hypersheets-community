@@ -1,0 +1,258 @@
+{
+  "schema": 1,
+  "slug": "text-email-zero-width",
+  "title": {
+    "id": "Campuran HTML",
+    "en": "HTML mix"
+  },
+  "description": {
+    "id": "Satu latihan dari tiap jenis.",
+    "en": "One puzzle of each kind."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "kerangka-halaman",
+      "brief": {
+        "id": "Susun kerangka halaman HTML dari baris pertama sampai terakhir.",
+        "en": "Put the skeleton of an HTML page in order, from the first line to the last."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "list",
+        "language": "html",
+        "steps": [
+          {
+            "id": "doctype",
+            "text": "<!DOCTYPE html>",
+            "why": {
+              "id": "Baris pertama memberi tahu browser bahwa ini HTML modern.",
+              "en": "The first line tells the browser this is modern HTML."
+            }
+          },
+          {
+            "id": "html-open",
+            "text": "<html lang=\"id\">"
+          },
+          {
+            "id": "head",
+            "text": "<head><title>Halo</title></head>",
+            "indent": 1,
+            "why": {
+              "id": "head berisi info tentang halaman, misalnya judul tab.",
+              "en": "head holds facts about the page, such as the tab title."
+            }
+          },
+          {
+            "id": "body",
+            "text": "<body><p>Halo!</p></body>",
+            "indent": 1,
+            "why": {
+              "id": "body berisi yang tampil di layar, dan datang setelah head.",
+              "en": "body holds what shows on screen, and comes after head."
+            }
+          },
+          {
+            "id": "html-close",
+            "text": "</html>"
+          }
+        ],
+        "extra": [
+          {
+            "id": "style-tag",
+            "text": "<style>",
+            "why": {
+              "id": "Tag ini sendirian enggak lengkap: tag pembukanya belum punya penutup.",
+              "en": "On its own this tag is incomplete: it has no closing tag."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tag-blok-inline",
+      "brief": {
+        "id": "Masukkan tiap tag ke wadahnya: blok atau inline.",
+        "en": "Put each tag in its bin: block or inline."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "blok",
+            "label": {
+              "id": "Blok",
+              "en": "Block"
+            },
+            "hint": {
+              "id": "mulai di baris baru",
+              "en": "starts on a new line"
+            }
+          },
+          {
+            "id": "inline",
+            "label": "Inline",
+            "hint": {
+              "id": "mengalir di dalam teks",
+              "en": "flows inside the text"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "p",
+            "text": "<p>",
+            "bin": "blok",
+            "why": {
+              "id": "Paragraf selalu mulai di baris baru.",
+              "en": "A paragraph always starts on a new line."
+            }
+          },
+          {
+            "id": "div",
+            "text": "<div>",
+            "bin": "blok"
+          },
+          {
+            "id": "a",
+            "text": "<a>",
+            "bin": "inline",
+            "why": {
+              "id": "Tautan bisa ada di tengah kalimat.",
+              "en": "A link can sit in the middle of a sentence."
+            }
+          },
+          {
+            "id": "strong",
+            "text": "<strong>",
+            "bin": "inline"
+          },
+          {
+            "id": "h1",
+            "text": "<h1>",
+            "bin": "blok"
+          },
+          {
+            "id": "em",
+            "text": "<em>",
+            "bin": "inline"
+          }
+        ],
+        "sample": 4
+      }
+    },
+    {
+      "id": "tag-dan-gunanya",
+      "brief": {
+        "id": "Pasangkan tiap tag dengan gunanya. Ada satu guna yang enggak terpakai.",
+        "en": "Match each tag with what it does. One meaning is left over."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          {
+            "id": "a",
+            "text": "<a>"
+          },
+          {
+            "id": "img",
+            "text": "<img>"
+          },
+          {
+            "id": "ul",
+            "text": "<ul>"
+          }
+        ],
+        "right": [
+          {
+            "id": "link",
+            "text": {
+              "id": "Tautan ke halaman lain",
+              "en": "A link to another page"
+            }
+          },
+          {
+            "id": "picture",
+            "text": {
+              "id": "Gambar",
+              "en": "A picture"
+            }
+          },
+          {
+            "id": "list",
+            "text": {
+              "id": "Daftar berbutir",
+              "en": "A bulleted list"
+            }
+          },
+          {
+            "id": "table",
+            "text": {
+              "id": "Tabel",
+              "en": "A table"
+            }
+          }
+        ],
+        "pairs": [
+          {
+            "left": "a",
+            "right": "link",
+            "why": {
+              "id": "a dari kata anchor, jangkar sebuah tautan.",
+              "en": "a stands for anchor, the anchor of a link."
+            }
+          },
+          {
+            "left": "img",
+            "right": "picture"
+          },
+          {
+            "left": "ul",
+            "right": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tag-salah",
+      "brief": {
+        "id": "Ketuk setiap baris yang salah tulis.",
+        "en": "Tap each line that is written wrong."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "html",
+        "lines": [
+          "<ul>",
+          "  <li>kak\u200b@gmail\u200b.com</li>",
+          "  <li>Telur<li>",
+          "  <li>Gula</li>",
+          "</ul>"
+        ],
+        "wrong": [
+          {
+            "line": 2,
+            "why": {
+              "id": "Tag penutupnya kurang garis miring: harus </li>.",
+              "en": "The closing tag is missing its slash: it should be </li>."
+            }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 1,
+            "why": {
+              "id": "Spasi di depan baris cuma untuk kerapian, dan enggak salah.",
+              "en": "The spaces before the line are only for tidiness, and are not wrong."
+            }
+          }
+        ],
+        "tell_count": true
+      }
+    }
+  ]
+}

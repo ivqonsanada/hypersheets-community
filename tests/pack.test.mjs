@@ -99,6 +99,14 @@ const invalid = {
   'order-same-all': ['SPEC_SAME'],
   'click-all-wrong': ['SPEC_COUNT'],
   'click-decoy-twice': ['SPEC_LINE'],
+  // the 11.2 amendments (2026-12-18)
+  'text-zero-width-host': ['TEXT_CHAR'],
+  'text-soft-hyphen': ['TEXT_CHAR'],
+  'text-tag-chars': ['TEXT_CHAR'],
+  'text-email-zero-width': ['TEXT_CHAR'],
+  'text-fullwidth-url': ['TEXT_URL'],
+  'text-digits-spaces': ['TEXT_DIGITS'],
+  'text-digits-plus': ['TEXT_DIGITS', 'TEXT_DIGITS'],
 };
 
 test('every failing fixture has a case here, and every case a fixture', () => {
@@ -238,7 +246,7 @@ test('links, emails, long digit runs and invite hosts are refused anywhere, in e
   const refused = {
     TEXT_URL: ['ftp://x', 'WWW.contoh.id', 'javascript://'],
     TEXT_EMAIL: ['a@b.co', 'nama.saya+x@contoh.co.id', 'git@github.com:x'],
-    TEXT_DIGITS: ['0812345678', 'id 12345678901234', '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'],
+    TEXT_DIGITS: ['0812345678', 'id 12345678901234', '\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669', '12 345 678 901'],
     TEXT_INVITE: ['chat.whatsapp.com/abc', 'wa.me/62', 'T.ME/grup', 'discord.gg/x', 'discord.com/invite/x', 'ke t.me.', 'lewat api.t.me saja'],
   };
   for (const [code, samples] of Object.entries(refused)) {
@@ -255,7 +263,7 @@ test('links, emails, long digit runs and invite hosts are refused anywhere, in e
 });
 
 test('names that only look like those pass', () => {
-  for (const s of ['logo@2x.png', 'foto@3X.JPEG', 'a@b.c.md', 'bundle@1.0.0.js', 'git.merge()', 'obj.set.meta', 'halo.txt', 'npm i @types/node', 'a @ b', '@media (width > 40em)', 'www', 'http:/x', '123456789', '12 345 678 901', 'swa.mena', 'discord.com']) {
+  for (const s of ['logo@2x.png', 'foto@3X.JPEG', 'a@b.c.md', 'bundle@1.0.0.js', 'git.merge()', 'obj.set.meta', 'halo.txt', 'npm i @types/node', 'a @ b', '@media (width > 40em)', 'www', 'http:/x', '123456789', '12 345 678 9', 'swa.mena', 'discord.com']) {
     const p = ok(base());
     p.items[CLICK].spec.lines[1] = s;
     assert.deepEqual(codes(p, 'contoh'), [], s);
@@ -385,4 +393,52 @@ test('section 11.1: click-the-line takes up to one fewer wrong line than lines',
   s.wrong = [{ line: 0 }, { line: 2 }];
   s.decoys = [];
   assert.deepEqual(codes(p, 'contoh'), []);
+});
+
+// ── the 11.2 amendments (2026-12-18, after the security review) ──
+
+const lineCodes = (value) => {
+  const p = ok(base());
+  p.items[CLICK].spec.lines[1] = value;
+  return codes(p, 'contoh');
+};
+
+test('11.2: format, private-use and unassigned characters are refused in every string, code too', () => {
+  for (const ch of ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u0378', '\u{10FFFF}', '\u206a', '\u180e']) {
+    assert.deepEqual(lineCodes(`  <li>Beras${ch}</li>`), ['TEXT_CHAR'], JSON.stringify(ch));
+  }
+  // in an id too: every string is walked
+  const p = ok(base());
+  p.items[SORT].id = 'memilah\u200b';
+  assert.ok(codes(p, 'contoh').includes('TEXT_CHAR'));
+  // a plain emoji, an accent and a variation selector are not format characters
+  assert.deepEqual(lineCodes('  <li>Beras 🍚 café ❤\ufe0f</li>'), []);
+});
+
+test('11.2: links, emails, digit runs and invites are matched on the NFKC form', () => {
+  for (const [value, code] of [
+    ['ｈｔｔｐｓ：／／contoh.example', 'TEXT_URL'],
+    ['ｗｗｗ．contoh', 'TEXT_URL'],
+    ['ａｎａ＠ｃｏｎｔｏｈ．ｉｄ', 'TEXT_EMAIL'],
+    ['０８１２３４５６７８９', 'TEXT_DIGITS'],
+    ['０８１２ ３４５６ ７８９０', 'TEXT_DIGITS'],
+    ['ｗａ．ｍｅ/62', 'TEXT_INVITE'],
+    ['ｔ．ｍｅ／grup', 'TEXT_INVITE'],
+  ]) {
+    assert.deepEqual(lineCodes(value), [code], value);
+  }
+  // the stored text is not changed
+  const p = ok(base());
+  p.items[CLICK].spec.lines[1] = '  <li>Ｔｅｌｕｒ</li>';
+  assert.deepEqual(codes(p, 'contoh'), []);
+  assert.equal(p.items[CLICK].spec.lines[1], '  <li>Ｔｅｌｕｒ</li>');
+});
+
+test('11.2: 10 or more digits joined only by spaces . - + ( ) are one run', () => {
+  for (const s of ['0812 3456 7890', '+62-812-3456-7890', '+62 (812) 3456-7890', '0812.3456.7890', '192.168.100.200', '1 2 3 4 5 6 7 8 9 0']) {
+    assert.deepEqual(lineCodes(s), ['TEXT_DIGITS'], s);
+  }
+  for (const s of ['192.0.2.1', '0812 3456 7', '2026-12-18', 'v1.2.3', '1, 2, 3, 4, 5, 6, 7, 8, 9, 10', '12:34:56:78:90', '12/34/56/78/90', 'a1b2c3d4e5f6g7h8i9j0']) {
+    assert.deepEqual(lineCodes(s), [], s);
+  }
 });

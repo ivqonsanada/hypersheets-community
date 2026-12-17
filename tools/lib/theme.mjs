@@ -11,15 +11,29 @@
 //   SLUG_FORMAT     slug fails ^[a-z0-9]+(-[a-z0-9]+)*$ or is not 3 to 40 characters
 //   SLUG_FOLDER     slug differs from the folder name
 //   TEXT_LENGTH     a title (1 to 40) or description (1 to 140) has the wrong length
-//   TEXT_CHAR       a title or description holds a refused character
-//   TEXT_URL        a title or description holds "://" or "www."
+//   TEXT_CHAR       a title or description holds a refused character: a control, line
+//                   separator, format (\p{Cf}: zero-width, soft hyphen, tag, byte order mark,
+//                   direction), private-use (\p{Co}) or unassigned (\p{Cn}) character, or < > ` \
+//   TEXT_URL        a title or description holds "://" or "www." (matched on its NFKC form,
+//                   as are the three codes below)
+//   TEXT_EMAIL      a title or description holds an email address (logo@2x.png is a file name)
+//   TEXT_DIGITS     a title or description holds 10 or more digits, next to each other or
+//                   joined only by spaces, . - + ( )
+//   TEXT_INVITE     a title or description names a chat invite host
+//   TEXT_WORD       title.id or description.id holds gak, nggak or pengin as a word
 //   AUTHOR_LOGIN    author.github is not a GitHub login
 //   LICENSE         license is not exactly CC-BY-4.0
 //   COLOR_FORMAT    a colour is not a lowercase #rrggbb
 //   CONTRAST        a pair falls under its floor
+//   COLOR_HUE       live is not red (hue 330 to 30 degrees) or pass is not green (90 to 180)
+//
+// The text rules are the packs' (text.mjs), by the 10.1 amendments of 2026-12-18.
 
 import { parseJsonBytes, JsonError } from './json-strict.mjs';
-import { CONTRAST_RULES, contrastRatio, showRatio } from './contrast.mjs';
+import { CONTRAST_RULES, HUE_RULES, contrastRatio, hue, hueInRange, showRatio } from './contrast.mjs';
+import { TEXT_CONTROL, TEXT_MARKUP, TEXT_WORD, codePoint, contactFindings, contactMessage } from './text.mjs';
+
+export { TEXT_URL } from './text.mjs';
 
 export const TOKEN_KEYS = Object.freeze([
   'ground', 'bg', 'surface', 'raised', 'line', 'line-strong',
@@ -41,11 +55,10 @@ export const LICENSE_ID = 'CC-BY-4.0';
 export const TITLE_MAX = 40;
 export const DESCRIPTION_MAX = 140;
 
-// Refused in titles and descriptions: C0 and C1 controls and DEL, < > ` \,
-// the Unicode line and paragraph separators, and the bidirectional controls
-// (which can make "oleh @login" read as something else).
-export const TEXT_REFUSED = /[\u0000-\u001f\u007f-\u009f<>`\\\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
-export const TEXT_URL = /:\/\/|www\./i;
+// Refused in titles and descriptions: everything TEXT_CONTROL refuses (controls,
+// line separators, format, private-use and unassigned characters, which can make
+// "oleh @login" read as something else or hide a link), and < > ` \.
+export const TEXT_REFUSED = new RegExp(`${TEXT_CONTROL.source}|${TEXT_MARKUP.source}`, 'u');
 
 // Values from the file are quoted and cut short in messages, so a newline or a
 // very long string cannot spill into CI logs as a line of its own.
@@ -128,11 +141,16 @@ export function validateTheme(theme, options = {}) {
       }
       const refused = TEXT_REFUSED.exec(value);
       if (refused) {
-        const cp = refused[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
-        add('TEXT_CHAR', path, `${path} holds a refused character (U+${cp}); control and direction characters, < > \` and \\ are not allowed`);
+        add('TEXT_CHAR', path, `${path} holds a refused character (${codePoint(refused[0])}); control, invisible (format), private-use and unassigned characters, < > \` and \\ are not allowed`);
       }
-      if (TEXT_URL.test(value)) {
-        add('TEXT_URL', path, `${path} must not hold a link ("://" or "www.")`);
+      for (const finding of contactFindings(value)) {
+        add(finding.code, path, contactMessage(finding, path, show));
+      }
+      if (lang === 'id') {
+        const word = TEXT_WORD.exec(value);
+        if (word) {
+          add('TEXT_WORD', path, `${path} uses ${show(word[0])}; learner Indonesian writes "enggak" and "ingin"`);
+        }
       }
     }
   }
@@ -186,6 +204,19 @@ export function validateTheme(theme, options = {}) {
             Object.assign(errors[errors.length - 1], { mode, fg, on, ratio, floor: rule.floor });
           }
         }
+      }
+    }
+    // Right and wrong keep their colours, so a wrong answer never looks right.
+    for (const rule of HUE_RULES) {
+      const value = good.get(rule.token);
+      if (value === undefined) {
+        continue;
+      }
+      const h = hue(value);
+      if (!hueInRange(h, rule.from, rule.to)) {
+        const shown = h === null ? 'grey (no hue)' : `hue ${h.toFixed(1)} degrees`;
+        add('COLOR_HUE', `${mode}.${rule.token}`, `${mode}: ${rule.token} ${value} is ${shown}; ${rule.token} must stay ${rule.name}, hue ${rule.from} to ${rule.to} degrees`);
+        Object.assign(errors[errors.length - 1], { mode, token: rule.token, hue: h });
       }
     }
   }

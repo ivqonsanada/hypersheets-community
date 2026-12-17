@@ -19,12 +19,16 @@
 //   ID_DUPLICATE    an id appears twice in one spec, across all its id lists (steps with extra,
 //                   bins with items, left with right), or twice among the items
 //   TEXT_LENGTH     a text is too short or too long (title 40, description 200, brief 400, any other 300)
-//   TEXT_CHAR       any string holds a control, direction or line separator character;
-//                   or a title, description or brief holds < > ` or \
-//   TEXT_URL        any string holds "://" or "www."
+//   TEXT_CHAR       any string holds a control, line separator, format (\p{Cf}: zero-width,
+//                   soft hyphen, tag, byte order mark, direction), private-use (\p{Co})
+//                   or unassigned (\p{Cn}) character; or a title, description or brief
+//                   holds < > ` or \
+//   TEXT_URL        any string holds "://" or "www." (matched on its NFKC form, as are the
+//                   three codes below)
 //   TEXT_EMAIL      any string holds an email address (one whose last part is a file
 //                   extension in EMAIL_NOT_EXTENSIONS is not one: logo@2x.png passes)
-//   TEXT_DIGITS     any string holds a run of 10 or more digits
+//   TEXT_DIGITS     any string holds 10 or more digits, next to each other or joined only
+//                   by spaces, . - + ( )
 //   TEXT_INVITE     any string names a chat invite host (chat.whatsapp.com, wa.me, t.me, discord.gg, discord.com/invite)
 //   TEXT_WORD       an Indonesian string holds gak, nggak or pengin as a word
 //   SPEC_KIND       spec.kind is not one of the four kinds
@@ -55,9 +59,14 @@
 //   so the three checkers agree: ids across a spec's lists, shuffle false,
 //   same groups next to each other and not all-in-one, fewer wrong lines than
 //   lines, decoys once, and file names that look like email addresses.
+// - The 10.1 and 11.2 amendments (2026-12-18, after the security review) added
+//   format, private-use and unassigned characters to TEXT_CHAR, the NFKC copy
+//   for TEXT_URL, TEXT_EMAIL, TEXT_DIGITS and TEXT_INVITE, and digit runs
+//   joined by separators.
 
 import { parseJsonBytes, JsonError } from './json-strict.mjs';
-import { LICENSE_ID, LOGIN_PATTERN, SLUG_MAX, SLUG_MIN, SLUG_PATTERN, TEXT_URL } from './theme.mjs';
+import { LICENSE_ID, LOGIN_PATTERN, SLUG_MAX, SLUG_MIN, SLUG_PATTERN } from './theme.mjs';
+import { TEXT_CONTROL, TEXT_MARKUP, TEXT_WORD, codePoint, contactFindings, contactMessage } from './text.mjs';
 
 export const PACK_MAX_BYTES = 64 * 1024;
 
@@ -111,30 +120,9 @@ export const LIMITS = Object.freeze({
 });
 export const RIGHT_EXTRA = 3;
 
-// Refused in every string: C0 and C1 controls and DEL, the Unicode line and
-// paragraph separators, and the bidirectional controls. The theme's set minus
-// < > ` \, which only title, description and brief refuse.
-export const TEXT_CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
-export const TEXT_MARKUP = /[<>`\\]/;
-export const TEXT_EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
-// A match whose last part is one of these (any letter case) is a file name, not an address.
-export const EMAIL_NOT_EXTENSIONS = Object.freeze(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'ico', 'js', 'mjs', 'ts', 'css', 'html', 'json', 'md', 'txt', 'pdf', 'zip']);
-
-/** True when the string holds an email address: a TEXT_EMAIL match whose last part is not a file extension. */
-export function hasEmail(value) {
-  for (const [match] of value.matchAll(TEXT_EMAIL)) {
-    const last = match.slice(match.lastIndexOf('.') + 1).toLowerCase();
-    if (!EMAIL_NOT_EXTENSIONS.includes(last)) {
-      return true;
-    }
-  }
-  return false;
-}
-export const TEXT_DIGITS = /\p{Nd}{10,}/u;
-// A host counts only as a whole name: "t.me" is refused, "git.merge" is not.
-export const TEXT_INVITE = /(?<![\p{L}\p{N}_-])(?:chat\.whatsapp\.com|wa\.me|t\.me|discord\.gg|discord\.com\/invite)(?![\p{L}\p{N}_-])/iu;
-// As whole words: "enggak" holds "gak" but is the right word, so it passes.
-export const TEXT_WORD = /(?<![\p{L}\p{N}_])(?:gak|nggak|pengin)(?![\p{L}\p{N}_])/iu;
+// The shared text rules (control and invisible characters, links, emails,
+// digit runs, invite hosts, the word list) live in text.mjs.
+export { TEXT_CONTROL, TEXT_MARKUP, TEXT_EMAIL, EMAIL_NOT_EXTENSIONS, hasEmail, TEXT_DIGITS, TEXT_INVITE, TEXT_WORD } from './text.mjs';
 
 export const PACK_ERROR_CODES = Object.freeze([
   'FILE_TOO_LARGE', 'JSON_ENCODING', 'JSON_PARSE', 'JSON_DUPLICATE_KEY', 'JSON_NUMBER',
@@ -152,7 +140,6 @@ const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
 const typeName = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 const keyName = (key) => (/^[A-Za-z0-9_-]{1,40}$/.test(key) ? key : show(key));
 const join = (path, key) => (path ? `${path}.${keyName(key)}` : keyName(key));
-const codePoint = (s) => `U+${s.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`;
 
 /**
  * @param {unknown} pack a parsed pack.json
@@ -647,20 +634,10 @@ export function validatePack(pack, options = {}) {
     if (typeof value === 'string') {
       const control = TEXT_CONTROL.exec(value);
       if (control) {
-        add('TEXT_CHAR', path, `${path || 'the file'} holds a refused character (${codePoint(control[0])}); control, direction and line separator characters are not allowed`);
+        add('TEXT_CHAR', path, `${path || 'the file'} holds a refused character (${codePoint(control[0])}); control, invisible (format), private-use, unassigned and line separator characters are not allowed`);
       }
-      if (TEXT_URL.test(value)) {
-        add('TEXT_URL', path, `${path} must not hold a link ("://" or "www.")`);
-      }
-      if (hasEmail(value)) {
-        add('TEXT_EMAIL', path, `${path} must not hold an email address`);
-      }
-      if (TEXT_DIGITS.test(value)) {
-        add('TEXT_DIGITS', path, `${path} must not hold a run of 10 or more digits`);
-      }
-      const invite = TEXT_INVITE.exec(value);
-      if (invite) {
-        add('TEXT_INVITE', path, `${path} names a chat invite host (${show(invite[0])})`);
+      for (const finding of contactFindings(value)) {
+        add(finding.code, path, contactMessage(finding, path, show));
       }
     } else if (Array.isArray(value)) {
       value.forEach((v, i) => walk(v, `${path}[${i}]`));

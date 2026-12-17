@@ -48,7 +48,7 @@
 - Hanya kunci di atas, di tingkat mana pun. `description` boleh dihapus; kalau ada, `id` dan `en` wajib diisi. Kunci lain wajib ada.
 - Satu kunci enggak boleh muncul dua kali dalam satu objek, dan angka ditulis sebagai bilangan bulat (`1`, bukan `1.0`).
 - `slug`: huruf kecil dan angka, disambung satu tanda hubung (`^[a-z0-9]+(-[a-z0-9]+)*$`), 3 sampai 40 karakter, sama dengan nama folder.
-- `title.id` dan `title.en`: 1 sampai 40 karakter. `description.id` dan `description.en`: 1 sampai 140 karakter. Tanpa karakter kontrol atau karakter arah teks, tanpa `<`, `>`, `` ` ``, `\`, dan tanpa tautan (`://` atau `www.`).
+- `title.id` dan `title.en`: 1 sampai 40 karakter. `description.id` dan `description.en`: 1 sampai 140 karakter. Tanpa `<`, `>`, `` ` ``, dan `\`. Aturan teks paket di bawah juga berlaku di sini: tanpa karakter kontrol atau karakter tak terlihat, tautan, alamat email, deretan 10 angka atau lebih, alamat undangan grup chat, dan kata `gak`, `nggak`, atau `pengin` di sisi `id`.
 - `author.github`: login GitHub yang sah.
 - `license`: persis `CC-BY-4.0`.
 - `light` dan `dark` masing-masing berisi tepat 21 token ini, setiap nilainya hex 6 digit huruf kecil (`#1a2b3c`):
@@ -84,12 +84,19 @@ Dicek untuk terang dan gelap secara terpisah, dengan luminans relatif WCAG 2. Ra
 | `field-edge` | `ground`, `bg`, `surface` | 3.0 |
 | `#ffffff` | `push-face` | 3.85 |
 | `#ffffff` | `blue-face` | 4.5 |
+| `accent` | `ground`, `bg`, `surface`, `raised` | 2.4 |
+| `coin-hi` | `ground`, `bg`, `surface`, `raised` | 1.8 |
+| `line-strong` | `ground`, `bg`, `surface`, `raised` | 1.25 |
+
+Tiga baris terakhir bukan standar AA. Batas itu hanya menjaga supaya aksen, isian koin, dan garis tegas enggak hilang di latarnya. Warna bawaan aplikasi ada sedikit di atasnya (`accent` terang 2,56 di atas `bg`).
+
+Benar dan salah juga harus tetap terlihat beda, di terang dan gelap: rona (hue HSL) `live` harus merah, dari 330° sampai 30°, dan rona `pass` harus hijau, dari 90° sampai 180°, kedua ujungnya ikut. Warna abu-abu enggak punya rona, jadi ditolak untuk keduanya. Dengan begitu, tema enggak bisa membuat jawaban salah terlihat benar.
 
 Tema yang gagal ditolak, bukan sekadar diberi peringatan.
 
 ### Kode galat
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. Di CI ada juga `NOT_A_FILE` (yang di-commit bukan berkas biasa, misalnya symlink), dan `tools/validate.mjs` menambahkan `FILE_NAME` (berkasnya bukan `theme.json` atau `pack.json`).
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`, `COLOR_HUE`. Artinya ditulis di awal `tools/lib/theme.mjs`. Di CI ada juga `NOT_A_FILE` (yang di-commit bukan berkas biasa, misalnya symlink), dan `tools/validate.mjs` menambahkan `FILE_NAME` (berkasnya bukan `theme.json` atau `pack.json`).
 
 ### Hash isi
 
@@ -133,9 +140,17 @@ PR-mu hanya mengubah satu folder di `packs/`, dan folder itu hanya berisi `pack.
 - Teks untuk pelajar ditulis `{ "id": "...", "en": "..." }`, atau satu string untuk kode, angka, dan nama yang sama di kedua bahasa. Panjangnya 1 sampai 300 karakter, kecuali judul, deskripsi, dan brief.
 - `language` (hanya di `order-steps` dan `click-the-line`): salah satu dari `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
 
-Ditolak di string mana pun dalam paket: karakter kontrol, karakter arah teks, dan pemisah baris; `://` dan `www.`; alamat email (nama berkas seperti `logo@2x.png` bukan alamat email, karena bagian terakhirnya ekstensi berkas); deretan 10 angka atau lebih; dan alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), dengan huruf besar maupun kecil. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
+Ditolak di string mana pun dalam paket:
 
-Teks berbahasa Indonesia ditulis dengan kata pelajar Hyper Sheets: "enggak" dan "ingin". Kata `gak`, `nggak`, dan `pengin` ditolak sebagai kata utuh, dengan huruf besar maupun kecil.
+- karakter kontrol, pemisah baris, dan karakter tak terlihat: karakter format seperti spasi lebar nol, tanda hubung lunak (soft hyphen), karakter tag, BOM, dan karakter arah teks (`\p{Cf}`), karakter pakai pribadi (`\p{Co}`), dan code point yang belum diberi arti (`\p{Cn}`). Akibatnya, emoji gabungan yang memakai penyambung lebar nol (ZWJ) juga ditolak;
+- `://` dan `www.`;
+- alamat email (nama berkas seperti `logo@2x.png` bukan alamat email, karena bagian terakhirnya ekstensi berkas);
+- 10 angka atau lebih yang berderet atau hanya dipisah spasi, `.`, `-`, `+`, `(`, atau `)`, seperti `0812 3456 7890` atau `+62-812-3456-7890`. Alamat IP yang panjang ikut tertolak, jadi pakai contoh yang pendek (`192.0.2.1`);
+- alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`).
+
+Huruf besar dan kecil sama saja. Tautan, email, angka, dan undangan dicek pada salinan teks yang sudah dinormalkan ke NFKC, jadi huruf lebar penuh seperti `ｈｔｔｐｓ：／／` tetap ketahuan. Teks yang tersimpan enggak diubah. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
+
+Teks berbahasa Indonesia ditulis dengan kata pelajar Hyper Sheets: "enggak" dan "ingin". Kata `gak`, `nggak`, dan `pengin` ditolak sebagai kata utuh, dengan huruf besar maupun kecil. Aturan teks ini juga berlaku untuk judul dan deskripsi tema.
 
 #### Empat jenis soal
 
@@ -253,7 +268,7 @@ Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets
 - Only the keys shown in the Indonesian section above, at any level. `description` may be left out; when present, both `id` and `en` are required. Every other key is required.
 - A key may not appear twice in one object, and numbers are written as integers (`1`, not `1.0`).
 - `slug`: lowercase letters and digits joined by single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`), 3 to 40 characters, equal to the folder name.
-- `title.id` and `title.en`: 1 to 40 characters. `description.id` and `description.en`: 1 to 140 characters. No control or text-direction characters, no `<`, `>`, `` ` ``, `\`, and no links (`://` or `www.`).
+- `title.id` and `title.en`: 1 to 40 characters. `description.id` and `description.en`: 1 to 140 characters. No `<`, `>`, `` ` `` or `\`. The pack text rules below apply here too: no control or invisible characters, links, email addresses, runs of 10 or more digits or chat invite hosts, and no `gak`, `nggak` or `pengin` on the `id` side.
 - `author.github`: a valid GitHub login.
 - `license`: exactly `CC-BY-4.0`.
 - `light` and `dark` each hold exactly these 21 tokens, every value a lowercase 6-digit hex (`#1a2b3c`):
@@ -289,12 +304,19 @@ Checked for light and dark separately, with WCAG 2 relative luminance. Ratios ar
 | `field-edge` | `ground`, `bg`, `surface` | 3.0 |
 | `#ffffff` | `push-face` | 3.85 |
 | `#ffffff` | `blue-face` | 4.5 |
+| `accent` | `ground`, `bg`, `surface`, `raised` | 2.4 |
+| `coin-hi` | `ground`, `bg`, `surface`, `raised` | 1.8 |
+| `line-strong` | `ground`, `bg`, `surface`, `raised` | 1.25 |
+
+The last three rows are not AA. They only stop the accent, the coin fill and the strong line from disappearing into their ground. The app's own defaults sit just above them (light `accent` 2.56 on `bg`).
+
+Right and wrong also keep their colours, in light and in dark: the HSL hue of `live` must be red, from 330° to 30°, and the hue of `pass` must be green, from 90° to 180°, both ends included. A grey has no hue, so it is refused for both. That way a theme cannot make a wrong answer look right.
 
 A theme that fails is refused, not warned.
 
 ### Error codes
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. CI adds `NOT_A_FILE` (what was committed is not a plain file, a symlink for example), and `tools/validate.mjs` adds `FILE_NAME` (the file is not named `theme.json` or `pack.json`).
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`, `COLOR_HUE`. Their meanings are written at the top of `tools/lib/theme.mjs`. CI adds `NOT_A_FILE` (what was committed is not a plain file, a symlink for example), and `tools/validate.mjs` adds `FILE_NAME` (the file is not named `theme.json` or `pack.json`).
 
 ### Content hash
 
@@ -315,9 +337,17 @@ The steps are the same as for a theme, with the pack folder and sample: copy `ex
 - Learner-facing text is `{ "id": "...", "en": "..." }`, or one string for code, numbers and names that read the same in both languages. It is 1 to 300 characters, except titles, descriptions and briefs.
 - `language` (in `order-steps` and `click-the-line` only): one of `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
 
-Refused in any string of a pack: control, text-direction and line separator characters; `://` and `www.`; email addresses (a file name like `logo@2x.png` is not one, since its last part is a file extension); runs of 10 or more digits; and chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), in any letter case. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
+Refused in any string of a pack:
 
-Indonesian text uses the Hyper Sheets learner words "enggak" and "ingin". The words `gak`, `nggak` and `pengin` are refused as whole words, in any letter case.
+- control characters, line separators and invisible characters: format characters such as zero-width spaces, the soft hyphen, tag characters, the byte order mark and the text-direction characters (`\p{Cf}`), private-use characters (`\p{Co}`) and unassigned code points (`\p{Cn}`). Emoji joined with a zero-width joiner (ZWJ) are refused too, as a result;
+- `://` and `www.`;
+- email addresses (a file name like `logo@2x.png` is not one, since its last part is a file extension);
+- 10 or more digits next to each other or joined only by spaces, `.`, `-`, `+`, `(` or `)`, such as `0812 3456 7890` or `+62-812-3456-7890`. A long IP address is refused too, so use a short one in examples (`192.0.2.1`);
+- chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`).
+
+Letter case does not matter. Links, emails, digits and invites are checked on a copy of the text normalised to NFKC, so full-width letters such as `ｈｔｔｐｓ：／／` are still caught. The stored text is not changed. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
+
+Indonesian text uses the Hyper Sheets learner words "enggak" and "ingin". The words `gak`, `nggak` and `pengin` are refused as whole words, in any letter case. These text rules apply to a theme's title and description too.
 
 #### The four kinds
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { validateTheme, validateThemeBytes, TOKEN_KEYS, MODES } from '../tools/lib/theme.mjs';
-import { CONTRAST_RULES, contrastRatio, relativeLuminance, showRatio } from '../tools/lib/contrast.mjs';
+import { CONTRAST_RULES, HUE_RULES, contrastRatio, hue, hueInRange, relativeLuminance, showRatio } from '../tools/lib/contrast.mjs';
 
 const dir = (p) => fileURLToPath(new URL(`./fixtures/${p}`, import.meta.url));
 const load = (p) => readFileSync(`${dir(p)}/theme.json`);
@@ -57,6 +57,21 @@ const invalid = {
   'contrast-field-edge': ['CONTRAST', 'CONTRAST', 'CONTRAST'],
   'contrast-push-face': ['CONTRAST'],
   'contrast-blue-face': ['CONTRAST'],
+  // the 10.1 amendments (2026-12-18)
+  'text-zero-width-host': ['TEXT_CHAR'],
+  'text-soft-hyphen': ['TEXT_CHAR'],
+  'text-tag-chars': ['TEXT_CHAR'],
+  'text-email-zero-width': ['TEXT_CHAR'],
+  'text-fullwidth-url': ['TEXT_URL'],
+  'text-digits-spaces': ['TEXT_DIGITS'],
+  'text-digits-plus': ['TEXT_DIGITS'],
+  'text-email': ['TEXT_EMAIL'],
+  'text-invite': ['TEXT_INVITE'],
+  'text-word': ['TEXT_WORD'],
+  'contrast-accent': ['CONTRAST', 'CONTRAST', 'CONTRAST', 'CONTRAST'],
+  'contrast-coin-hi': ['CONTRAST', 'CONTRAST', 'CONTRAST', 'CONTRAST'],
+  'contrast-line-strong': ['CONTRAST', 'CONTRAST', 'CONTRAST', 'CONTRAST'],
+  'hue-swapped': ['COLOR_HUE', 'COLOR_HUE', 'COLOR_HUE', 'COLOR_HUE'],
 };
 
 test('every invalid fixture has a case here, and every case a fixture', () => {
@@ -90,7 +105,11 @@ test('white on push-face just under 3.85 fails, though it shows as 3.84', () => 
 });
 
 test('the contrast floors are the ones in the contract', () => {
-  assert.deepEqual(CONTRAST_RULES.map((r) => r.floor), [4.5, 3.5, 3.0, 3.85, 4.5]);
+  assert.deepEqual(CONTRAST_RULES.map((r) => r.floor), [4.5, 3.5, 3.0, 3.85, 4.5, 2.4, 1.8, 1.25]);
+  assert.deepEqual(CONTRAST_RULES.slice(5).map((r) => r.fg), [['accent'], ['coin-hi'], ['line-strong']]);
+  for (const rule of CONTRAST_RULES.slice(5)) {
+    assert.deepEqual(rule.on, ['ground', 'bg', 'surface', 'raised']);
+  }
   assert.deepEqual(CONTRAST_RULES[0].fg, ['f1', 'f2', 'f3', 'f4', 'accent-text', 'blue']);
   assert.deepEqual(CONTRAST_RULES[2].on, ['ground', 'bg', 'surface']);
 });
@@ -171,8 +190,112 @@ test('the JSON Schema for editors matches the validator', () => {
   assert.match(schema.description, /#ffffff on push-face 3\.85/);
   // every text pattern refuses what the validator refuses
   const textPattern = new RegExp(schema.properties.title.properties.id.pattern, 'u');
-  for (const bad of ['a<b', 'a>b', 'a`b', 'a\\b', 'a\u0007', 'a\u202e', 'a\u2028']) {
+  for (const bad of ['a<b', 'a>b', 'a`b', 'a\\b', 'a\u0007', 'a\u202e', 'a\u2028', 'a\u200b', 'a\u00ad', 'a\u{E0041}', 'a\ue000', 'a\u0378']) {
     assert.ok(!textPattern.test(bad), JSON.stringify(bad));
   }
   assert.ok(textPattern.test('Teh Hijau 🍵'));
+  // and the 10.1 text rules, as far as a pattern can (no NFKC, no word list)
+  for (const field of ['title', 'description']) {
+    for (const lang of ['id', 'en']) {
+      const not = new RegExp(schema.properties[field].properties[lang].not.pattern, 'u');
+      for (const bad of ['https://x', 'www.x', 'ana@contoh.id', '0812 3456 7890', '+62-812-3456-7890', 't.me/x']) {
+        assert.ok(not.test(bad), `${field}.${lang} ${bad}`);
+      }
+      for (const fine of ['Teh Hijau', 'logo@2x.png', '192.0.2.1']) {
+        assert.ok(!not.test(fine), `${field}.${lang} ${fine}`);
+      }
+    }
+  }
+  assert.match(schema.description, /accent on ground bg surface raised 2\.4; coin-hi on ground bg surface raised 1\.8; line-strong on ground bg surface raised 1\.25/);
+});
+
+// ── the 10.1 amendments (2026-12-18, after the security review) ──
+
+const bawaanTheme = () => JSON.parse(load('themes/bawaan').toString('utf8'));
+const textCodes = (field, lang, value) => {
+  const theme = bawaanTheme();
+  theme[field] = { id: 'Bawaan', en: 'Default', ...theme[field], [lang]: value };
+  return validateTheme(theme, { folder: 'bawaan' }).map((e) => e.code);
+};
+
+test('10.1: format, private-use and unassigned characters are refused in a title or description', () => {
+  for (const ch of ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u0378', '\u{10FFFF}', '\u206a']) {
+    assert.deepEqual(textCodes('title', 'en', `Teh${ch}Hijau`), ['TEXT_CHAR'], JSON.stringify(ch));
+    assert.deepEqual(textCodes('description', 'id', `Teh${ch}hijau.`), ['TEXT_CHAR'], JSON.stringify(ch));
+  }
+  // what the message names is the character found
+  const theme = bawaanTheme();
+  theme.title.en = 'Teh\u200bHijau';
+  assert.match(validateTheme(theme, { folder: 'bawaan' })[0].message, /U\+200B/);
+});
+
+test('10.1: links, emails, digit runs and invites are matched on the NFKC form, the stored text unchanged', () => {
+  assert.deepEqual(textCodes('title', 'en', 'ｗｗｗ．teh'), ['TEXT_URL']);
+  assert.deepEqual(textCodes('description', 'en', 'Tanya ａｎａ＠ｃｏｎｔｏｈ．ｉｄ'), ['TEXT_EMAIL']);
+  assert.deepEqual(textCodes('description', 'en', 'Nomor ０８１２３４５６７８９'), ['TEXT_DIGITS']);
+  assert.deepEqual(textCodes('description', 'en', 'Grup ｔ．ｍｅ／teh'), ['TEXT_INVITE']);
+  const theme = bawaanTheme();
+  theme.title = { id: 'Teh Ｈｉｊａｕ', en: 'Green Tea' };
+  assert.deepEqual(validateTheme(theme, { folder: 'bawaan' }), []);
+  assert.equal(theme.title.id, 'Teh Ｈｉｊａｕ');
+});
+
+test('10.1: digit runs joined by spaces . - + ( ) are refused; short ones and other joins pass', () => {
+  for (const s of ['0812 3456 7890', '+62-812-3456-7890', '(021) 555-0123-4', '0812.3456.7890', '192.168.100.200']) {
+    assert.deepEqual(textCodes('description', 'en', s), ['TEXT_DIGITS'], s);
+  }
+  for (const s of ['192.0.2.1', '0812 3456 7', '2026-12-18', 'versi 1.2.3', '12/34/56/78/90']) {
+    assert.deepEqual(textCodes('description', 'en', s), [], s);
+  }
+});
+
+test('10.1: the word check runs on the Indonesian side only', () => {
+  assert.deepEqual(textCodes('description', 'id', 'Enggak silau, dan aku ingin tenang.'), []);
+  assert.deepEqual(textCodes('description', 'en', 'Gak is not an English word.'), []);
+  assert.deepEqual(textCodes('description', 'id', 'Pengin yang teduh.'), ['TEXT_WORD']);
+  assert.deepEqual(textCodes('title', 'id', 'Nggak silau'), ['TEXT_WORD']);
+});
+
+test('10.1: the hiding floors hold at their edges in both modes', () => {
+  // #424242 is 1.2514 on dark raised, #414141 is 1.2320: only raised is under
+  const edge = (value) => {
+    const theme = bawaanTheme();
+    theme.dark['line-strong'] = value;
+    return validateTheme(theme, { folder: 'bawaan' }).map((e) => `${e.code} ${e.path} ${e.on}`);
+  };
+  assert.deepEqual(edge('#424242'), []);
+  assert.deepEqual(edge('#414141'), ['CONTRAST dark.line-strong raised']);
+  const dark = bawaanTheme();
+  dark.dark.accent = dark.dark.surface;
+  assert.deepEqual(validateTheme(dark, { folder: 'bawaan' }).map((e) => `${e.code} ${e.path}`), [
+    'CONTRAST dark.accent', 'CONTRAST dark.accent', 'CONTRAST dark.accent', 'CONTRAST dark.accent',
+  ]);
+});
+
+test('10.1: live stays red and pass stays green, ends included, in both modes', () => {
+  assert.deepEqual(HUE_RULES.map((r) => [r.token, r.from, r.to]), [['live', 330, 30], ['pass', 90, 180]]);
+  assert.equal(hue('#ff0000'), 0);
+  assert.equal(hue('#ff8000'), 30.11764705882353);
+  assert.equal(hue('#00ff00'), 120);
+  assert.equal(hue('#0000ff'), 240);
+  assert.equal(hue('#ff00ff'), 300);
+  assert.equal(hue('#808080'), null);
+  assert.ok(hueInRange(330, 330, 30) && hueInRange(0, 330, 30) && hueInRange(30, 330, 30) && hueInRange(359.9, 330, 30));
+  assert.ok(!hueInRange(329.9, 330, 30) && !hueInRange(30.1, 330, 30) && !hueInRange(null, 330, 30));
+  assert.ok(hueInRange(90, 90, 180) && hueInRange(180, 90, 180) && !hueInRange(89.9, 90, 180) && !hueInRange(180.1, 90, 180));
+
+  const at = (mode, token, value) => {
+    const theme = bawaanTheme();
+    theme[mode][token] = value;
+    return validateTheme(theme, { folder: 'bawaan' }).filter((e) => e.code === 'COLOR_HUE').map((e) => e.path);
+  };
+  // #e0004b is hue 340 (red side of magenta), #2a8a00 is hue 102 (green)
+  assert.deepEqual(at('light', 'live', '#e0004b'), []);
+  assert.deepEqual(at('dark', 'pass', '#2a8a00'), []);
+  // #c26100 is hue 30 exactly, inside; orange #c27000 (34.6), blue pass, and a grey either way
+  assert.deepEqual(at('light', 'live', '#c26100'), []);
+  assert.deepEqual(at('light', 'live', '#c27000'), ['light.live']);
+  assert.deepEqual(at('dark', 'pass', '#3399ff'), ['dark.pass']);
+  assert.deepEqual(at('dark', 'live', '#999999'), ['dark.live']);
+  assert.deepEqual(at('light', 'pass', '#6b6b6b'), ['light.pass']);
 });
