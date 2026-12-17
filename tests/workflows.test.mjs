@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+
+const dir = new URL('../.github/workflows/', import.meta.url);
+const files = readdirSync(dir).filter((f) => f.endsWith('.yml'));
+
+test('the workflows exist', () => {
+  assert.deepEqual(files.sort(), ['check.yml', 'release.yml']);
+});
+
+for (const file of files) {
+  const text = readFileSync(new URL(file, dir), 'utf8');
+  const code = text.split('\n').filter((l) => !l.trim().startsWith('#')).join('\n');
+
+  test(`${file}: every action is pinned by a full commit SHA with its version noted`, () => {
+    const uses = [...code.matchAll(/^\s*(?:-\s*)?uses:\s*(\S+)(.*)$/gm)];
+    assert.ok(uses.length > 0);
+    for (const [, ref, rest] of uses) {
+      assert.match(ref, /^[\w.-]+\/[\w.-]+@[0-9a-f]{40}$/, ref);
+      assert.match(rest, /#\s*v\d+\.\d+\.\d+/, `${ref} needs a version comment`);
+    }
+  });
+
+  test(`${file}: read-only token, no pull_request_target, no secrets`, () => {
+    assert.match(code, /^permissions:\n\s+contents: read\s*$/m);
+    assert.doesNotMatch(code, /pull_request_target/);
+    assert.doesNotMatch(code, /secrets\./);
+    assert.doesNotMatch(code, /write-all|:\s*write\b/);
+  });
+
+  test(`${file}: no event value is pasted straight into a shell line`, () => {
+    for (const line of code.split('\n').filter((l) => /^\s*run:/.test(l))) {
+      assert.doesNotMatch(line, /\$\{\{/, line);
+    }
+  });
+}
