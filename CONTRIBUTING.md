@@ -238,7 +238,7 @@ Dengan membuka PR, kamu melisensikan tema atau paketmu dengan CC BY 4.0 (lihat [
 
 ### Daftar untuk dibaca pemilik
 
-CI juga mendaftar nama situs sosial (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@nama` akun, dan kata `dm`, `ig`, `wa`, `line`, `discord`, dan `telegram` di ringkasan CI, supaya pemilik membacanya dalam konteks. Daftar ini bukan penolakan: kebanyakan isinya wajar, misalnya "baris" dalam bahasa Inggris (line). Tapi tema dan paket enggak boleh dipakai untuk mengajak pelajar pindah ke aplikasi atau akun lain.
+CI juga mendaftar nama situs sosial (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@nama` akun, dan kata `dm`, `ig`, `wa`, `discord`, dan `telegram` di ringkasan CI, supaya pemilik membacanya dalam konteks. Daftar ini bukan penolakan: kebanyakan isinya wajar. Tapi tema dan paket enggak boleh dipakai untuk mengajak pelajar pindah ke aplikasi atau akun lain.
 
 ### Review dan penarikan
 
@@ -398,7 +398,7 @@ By opening a PR you license your theme or pack under CC BY 4.0 (see [themes/LICE
 
 ### A list for the owner to read
 
-CI also lists social host names (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@handles`, and the words `dm`, `ig`, `wa`, `line`, `discord` and `telegram` in the CI summary, for the owner to read in context. The list is not a refusal: most of what it finds is harmless, such as "line" in English. But a theme or a pack may not be used to move learners to another app or account.
+CI also lists social host names (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.com`, `facebook.com`, `youtube.com`, `line.me`), `@handles`, and the words `dm`, `ig`, `wa`, `discord` and `telegram` in the CI summary, for the owner to read in context. The list is not a refusal: most of what it finds is harmless. But a theme or a pack may not be used to move learners to another app or account.
 
 ### Review and withdrawal
 

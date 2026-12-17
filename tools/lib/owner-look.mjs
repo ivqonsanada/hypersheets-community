@@ -15,7 +15,7 @@ export const LOOK_HANDLE = /(?<![\p{L}\p{N}_.@])@[\p{L}\p{N}_](?:[\p{L}\p{N}_.]*
  * These words, whole, in any letter case. A hyphen joins words here, so the
  * kind name "click-the-line" and an id like "wa-1" are not listed.
  */
-export const LOOK_WORD = /(?<![\p{L}\p{N}_-])(?:dm|ig|wa|line|discord|telegram)(?![\p{L}\p{N}_-])/giu;
+export const LOOK_WORD = /(?<![\p{L}\p{N}_-])(?:dm|ig|wa|discord|telegram)(?![\p{L}\p{N}_-])/giu;
 
 const KINDS = [['host', LOOK_HOST], ['handle', LOOK_HANDLE], ['word', LOOK_WORD]];
 

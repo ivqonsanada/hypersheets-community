@@ -8,8 +8,8 @@ test('social hosts are listed as whole names, also inside a longer host and in f
   for (const host of ['linktr.ee', 'instagram.com', 'tiktok.com', 'x.com', 'facebook.com', 'youtube.com', 'line.me']) {
     assert.deepEqual(found(`cek ${host}/ana`).filter((f) => f.startsWith('host ')), [`host ${host}`], host);
   }
-  // line.me also holds the word line, and both are listed
-  assert.deepEqual(found('line.me/ana'), ['host line.me', 'word line']);
+  // line.me is listed as a host; the plain word line is not, since English code text uses it everywhere
+  assert.deepEqual(found('line.me/ana'), ['host line.me']);
   assert.deepEqual(found('m.facebook.com'), ['host facebook.com']);
   assert.deepEqual(found('INSTAGRAM.COM'), ['host INSTAGRAM.COM']);
   assert.deepEqual(found('ｔｉｋｔｏｋ．ｃｏｍ'), ['host tiktok.com']);
@@ -26,11 +26,11 @@ test('an @handle is listed, an address or a file name is not', () => {
   }
 });
 
-test('the words dm, ig, wa, line, discord and telegram are listed whole, in any letter case', () => {
-  for (const word of ['dm', 'IG', 'Wa', 'line', 'Discord', 'TELEGRAM']) {
+test('the words dm, ig, wa, discord and telegram are listed whole, in any letter case', () => {
+  for (const word of ['dm', 'IG', 'Wa', 'Discord', 'TELEGRAM']) {
     assert.deepEqual(found(`langsung ${word} aku`), [`word ${word}`], word);
   }
-  for (const fine of ['admin', 'wajib', 'online', 'discordant', 'click-the-line', 'wa-1', 'big']) {
+  for (const fine of ['admin', 'wajib', 'online', 'discordant', 'click-the-line', 'wa-1', 'big', 'line', 'each line']) {
     assert.deepEqual(found(fine), [], fine);
   }
 });
