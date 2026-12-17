@@ -2,8 +2,10 @@
 // a person might use to move a learner to another app. Advisory only: CI lists
 // them in the step summary for the owner to read, and never refuses a PR for one.
 //
-// Matched on an NFKC copy of every string in the file, like the refused patterns,
-// so full-width letters are listed too.
+// Matched on the same copy the refused patterns read (NFKC, without U+200C and
+// U+200D), so full-width letters are listed too.
+
+import { matchCopy } from './text.mjs';
 
 /** Social host names, as whole names: "m.facebook.com" is listed, "fax.com" is not. */
 export const LOOK_HOST = /(?<![\p{L}\p{N}_-])(?:linktr\.ee|instagram\.com|tiktok\.com|x\.com|facebook\.com|youtube\.com|line\.me)(?![\p{L}\p{N}_-])/giu;
@@ -29,7 +31,7 @@ export function ownerLook(value) {
   const found = [];
   const walk = (v, path) => {
     if (typeof v === 'string') {
-      const nfkc = v.normalize('NFKC');
+      const nfkc = matchCopy(v);
       for (const [kind, pattern] of KINDS) {
         for (const [match] of nfkc.matchAll(pattern)) {
           found.push({ path, kind, found: match });

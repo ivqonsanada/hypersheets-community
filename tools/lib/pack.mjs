@@ -19,12 +19,12 @@
 //   ID_DUPLICATE    an id appears twice in one spec, across all its id lists (steps with extra,
 //                   bins with items, left with right), or twice among the items
 //   TEXT_LENGTH     a text is too short or too long (title 40, description 200, brief 400, any other 300)
-//   TEXT_CHAR       any string holds a control, line separator, format (\p{Cf}: zero-width,
-//                   soft hyphen, tag, byte order mark, direction), private-use (\p{Co})
-//                   or unassigned (\p{Cn}) character; or a title, description or brief
-//                   holds < > ` or \
-//   TEXT_URL        any string holds "://" or "www." (matched on its NFKC form, as are the
-//                   three codes below)
+//   TEXT_CHAR       any string holds a control, line separator, format (\p{Cf}: zero-width
+//                   space, soft hyphen, tag, byte order mark, direction; U+200C and U+200D
+//                   are allowed) or private-use (\p{Co}) character; or a title, description
+//                   or brief holds < > ` or \
+//   TEXT_URL        any string holds "://" or "www." (matched on its NFKC form without
+//                   U+200C and U+200D, as are the three codes below)
 //   TEXT_EMAIL      any string holds an email address (one whose last part is a file
 //                   extension in EMAIL_NOT_EXTENSIONS is not one: logo@2x.png passes)
 //   TEXT_DIGITS     any string holds 10 or more digits, next to each other or joined only
@@ -60,9 +60,9 @@
 //   same groups next to each other and not all-in-one, fewer wrong lines than
 //   lines, decoys once, and file names that look like email addresses.
 // - The 10.1 and 11.2 amendments (2026-12-18, after the security review) added
-//   format, private-use and unassigned characters to TEXT_CHAR, the NFKC copy
-//   for TEXT_URL, TEXT_EMAIL, TEXT_DIGITS and TEXT_INVITE, and digit runs
-//   joined by separators.
+//   format characters (but U+200C and U+200D) and private-use characters to
+//   TEXT_CHAR, the NFKC copy without joiners for TEXT_URL, TEXT_EMAIL,
+//   TEXT_DIGITS and TEXT_INVITE, and digit runs joined by separators.
 
 import { parseJsonBytes, JsonError } from './json-strict.mjs';
 import { LICENSE_ID, LOGIN_PATTERN, SLUG_MAX, SLUG_MIN, SLUG_PATTERN } from './theme.mjs';
@@ -634,7 +634,7 @@ export function validatePack(pack, options = {}) {
     if (typeof value === 'string') {
       const control = TEXT_CONTROL.exec(value);
       if (control) {
-        add('TEXT_CHAR', path, `${path || 'the file'} holds a refused character (${codePoint(control[0])}); control, invisible (format), private-use, unassigned and line separator characters are not allowed`);
+        add('TEXT_CHAR', path, `${path || 'the file'} holds a refused character (${codePoint(control[0])}); control, invisible (format), private-use and line separator characters are not allowed`);
       }
       for (const finding of contactFindings(value)) {
         add(finding.code, path, contactMessage(finding, path, show));

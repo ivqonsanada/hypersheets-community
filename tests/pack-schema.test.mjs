@@ -150,9 +150,13 @@ test('the text patterns refuse what the validator refuses', () => {
   const text = new RegExp(defs.string.pattern, 'u');
   const header = new RegExp(defs.brief.properties.id.pattern, 'u');
   const safe = new RegExp(defs.string.not.pattern, 'u');
-  for (const bad of ['a\u0007', 'a\t', 'a\u202e', 'a\u2028', 'a\u0085', 'a\u200b', 'a\u00ad', 'a\ufeff', 'a\u{E0041}', 'a\ue000', 'a\u0378']) {
+  for (const bad of ['a\u0007', 'a\t', 'a\u202e', 'a\u2028', 'a\u0085', 'a\u200b', 'a\u00ad', 'a\ufeff', 'a\u{E0041}', 'a\ue000']) {
     assert.ok(!text.test(bad), JSON.stringify(bad));
     assert.ok(!header.test(bad), JSON.stringify(bad));
+  }
+  for (const fine of ['\u{1F468}\u200d\u{1F469}\u200d\u{1F467}', 'می\u200cخواهم', 'a\u0378']) {
+    assert.ok(text.test(fine), JSON.stringify(fine));
+    assert.ok(header.test(fine), JSON.stringify(fine));
   }
   for (const code of ['<p>', 'a > b', '`x`', 'a\\n']) {
     assert.ok(text.test(code), code);
@@ -185,8 +189,8 @@ const validatorOnly = new Set([
   'match-right-count', 'match-pair-ref', 'match-pair-right-twice', 'match-pair-missing',
   'click-line-range', 'click-wrong-twice', 'click-decoy-wrong',
   'spec-id-across-lists', 'order-same-apart', 'order-same-all', 'click-all-wrong', 'click-decoy-twice',
-  // a schema pattern cannot normalise to NFKC first
-  'text-fullwidth-url',
+  // a schema pattern cannot normalise to NFKC or drop the joiners first
+  'text-fullwidth-url', 'text-joiner-host',
 ]);
 
 test('the schema refuses every failing fixture except those only the validator can judge', () => {

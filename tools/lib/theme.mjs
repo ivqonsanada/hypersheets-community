@@ -12,10 +12,11 @@
 //   SLUG_FOLDER     slug differs from the folder name
 //   TEXT_LENGTH     a title (1 to 40) or description (1 to 140) has the wrong length
 //   TEXT_CHAR       a title or description holds a refused character: a control, line
-//                   separator, format (\p{Cf}: zero-width, soft hyphen, tag, byte order mark,
-//                   direction), private-use (\p{Co}) or unassigned (\p{Cn}) character, or < > ` \
-//   TEXT_URL        a title or description holds "://" or "www." (matched on its NFKC form,
-//                   as are the three codes below)
+//                   separator, format (\p{Cf}: zero-width space, soft hyphen, tag, byte order
+//                   mark, direction; U+200C and U+200D are allowed) or private-use (\p{Co})
+//                   character, or < > ` \
+//   TEXT_URL        a title or description holds "://" or "www." (matched on its NFKC form
+//                   without U+200C and U+200D, as are the three codes below)
 //   TEXT_EMAIL      a title or description holds an email address (logo@2x.png is a file name)
 //   TEXT_DIGITS     a title or description holds 10 or more digits, next to each other or
 //                   joined only by spaces, . - + ( )
@@ -56,7 +57,7 @@ export const TITLE_MAX = 40;
 export const DESCRIPTION_MAX = 140;
 
 // Refused in titles and descriptions: everything TEXT_CONTROL refuses (controls,
-// line separators, format, private-use and unassigned characters, which can make
+// line separators, format and private-use characters, which can make
 // "oleh @login" read as something else or hide a link), and < > ` \.
 export const TEXT_REFUSED = new RegExp(`${TEXT_CONTROL.source}|${TEXT_MARKUP.source}`, 'u');
 
@@ -141,7 +142,7 @@ export function validateTheme(theme, options = {}) {
       }
       const refused = TEXT_REFUSED.exec(value);
       if (refused) {
-        add('TEXT_CHAR', path, `${path} holds a refused character (${codePoint(refused[0])}); control, invisible (format), private-use and unassigned characters, < > \` and \\ are not allowed`);
+        add('TEXT_CHAR', path, `${path} holds a refused character (${codePoint(refused[0])}); control, invisible (format) and private-use characters, < > \` and \\ are not allowed`);
       }
       for (const finding of contactFindings(value)) {
         add(finding.code, path, contactMessage(finding, path, show));

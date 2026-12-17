@@ -62,6 +62,7 @@ const invalid = {
   'text-soft-hyphen': ['TEXT_CHAR'],
   'text-tag-chars': ['TEXT_CHAR'],
   'text-email-zero-width': ['TEXT_CHAR'],
+  'text-joiner-host': ['TEXT_INVITE'],
   'text-fullwidth-url': ['TEXT_URL'],
   'text-digits-spaces': ['TEXT_DIGITS'],
   'text-digits-plus': ['TEXT_DIGITS'],
@@ -190,10 +191,12 @@ test('the JSON Schema for editors matches the validator', () => {
   assert.match(schema.description, /#ffffff on push-face 3\.85/);
   // every text pattern refuses what the validator refuses
   const textPattern = new RegExp(schema.properties.title.properties.id.pattern, 'u');
-  for (const bad of ['a<b', 'a>b', 'a`b', 'a\\b', 'a\u0007', 'a\u202e', 'a\u2028', 'a\u200b', 'a\u00ad', 'a\u{E0041}', 'a\ue000', 'a\u0378']) {
+  for (const bad of ['a<b', 'a>b', 'a`b', 'a\\b', 'a\u0007', 'a\u202e', 'a\u2028', 'a\u200b', 'a\u00ad', 'a\u{E0041}', 'a\ue000']) {
     assert.ok(!textPattern.test(bad), JSON.stringify(bad));
   }
-  assert.ok(textPattern.test('Teh Hijau 🍵'));
+  for (const fine of ['Teh Hijau 🍵', '\u{1F468}\u200d\u{1F469}\u200d\u{1F467}', 'می\u200cخواهم', 'a\u0378']) {
+    assert.ok(textPattern.test(fine), JSON.stringify(fine));
+  }
   // and the 10.1 text rules, as far as a pattern can (no NFKC, no word list)
   for (const field of ['title', 'description']) {
     for (const lang of ['id', 'en']) {
@@ -218,8 +221,8 @@ const textCodes = (field, lang, value) => {
   return validateTheme(theme, { folder: 'bawaan' }).map((e) => e.code);
 };
 
-test('10.1: format, private-use and unassigned characters are refused in a title or description', () => {
-  for (const ch of ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u0378', '\u{10FFFF}', '\u206a']) {
+test('10.1: format and private-use characters are refused in a title or description', () => {
+  for (const ch of ['\u200b', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u206a']) {
     assert.deepEqual(textCodes('title', 'en', `Teh${ch}Hijau`), ['TEXT_CHAR'], JSON.stringify(ch));
     assert.deepEqual(textCodes('description', 'id', `Teh${ch}hijau.`), ['TEXT_CHAR'], JSON.stringify(ch));
   }
@@ -227,6 +230,23 @@ test('10.1: format, private-use and unassigned characters are refused in a title
   const theme = bawaanTheme();
   theme.title.en = 'Teh\u200bHijau';
   assert.match(validateTheme(theme, { folder: 'bawaan' })[0].message, /U\+200B/);
+});
+
+test('10.1: the joiners U+200C and U+200D pass, and unassigned code points are not refused', () => {
+  const { errors } = check('themes/joiners', 'joiners');
+  assert.deepEqual(errors, []);
+  const theme = JSON.parse(load('themes/joiners').toString('utf8'));
+  assert.ok(theme.title.en.includes('\u200d') && theme.description.id.includes('\u200c'));
+  // engines' Unicode versions differ, so the checkers leave unassigned code points alone
+  assert.deepEqual(textCodes('title', 'en', 'Teh\u0378Hijau'), []);
+  assert.deepEqual(textCodes('title', 'en', 'Teh\u{10FFFF}'), []);
+});
+
+test('10.1: the joiners are removed before links, emails, digit runs and invites are matched', () => {
+  assert.deepEqual(textCodes('description', 'en', 'see wa\u200d.me/62'), ['TEXT_INVITE']);
+  assert.deepEqual(textCodes('description', 'en', 'kak\u200d@gmail\u200c.com'), ['TEXT_EMAIL']);
+  assert.deepEqual(textCodes('description', 'en', 'h\u200dttps://x'), ['TEXT_URL']);
+  assert.deepEqual(textCodes('description', 'en', '0812\u200c3456\u200d7890'), ['TEXT_DIGITS']);
 });
 
 test('10.1: links, emails, digit runs and invites are matched on the NFKC form, the stored text unchanged', () => {

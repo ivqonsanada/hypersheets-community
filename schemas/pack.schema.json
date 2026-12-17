@@ -37,21 +37,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "The pack name in Indonesian, 1 to 40 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "The pack name in Indonesian, 1 to 40 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         },
         "en": {
           "type": "string",
           "minLength": 1,
           "maxLength": 40,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "The pack name in English, 1 to 40 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "The pack name in English, 1 to 40 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         }
       }
     },
@@ -67,21 +67,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "What the pack practises in Indonesian, 1 to 200 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "What the pack practises in Indonesian, 1 to 200 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         },
         "en": {
           "type": "string",
           "minLength": 1,
           "maxLength": 200,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "What the pack practises in English, 1 to 200 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "What the pack practises in English, 1 to 200 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         }
       }
     },
@@ -128,11 +128,11 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 300,
-      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}]*$",
+      "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}]|[\\u200c\\u200d])*$",
       "not": {
         "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
       },
-      "description": "1 to 300 characters. No control, invisible (format), private-use or unassigned characters, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host. Code may hold < > ` \\."
+      "description": "1 to 300 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host. Code may hold < > ` \\."
     },
     "text": {
       "description": "Learner-facing text: { \"id\": \"...\", \"en\": \"...\" }, or one string for code, numbers and names that read the same in both.",
@@ -186,21 +186,21 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 400,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "The task for this puzzle in Indonesian, 1 to 400 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "The task for this puzzle in Indonesian, 1 to 400 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         },
         "en": {
           "type": "string",
           "minLength": 1,
           "maxLength": 400,
-          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}\\p{Cn}<>`\\\\]*$",
+          "pattern": "^(?:[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069\\p{Cf}\\p{Co}<>`\\\\]|[\\u200c\\u200d])*$",
           "not": {
             "pattern": "://|[Ww][Ww][Ww]\\.|[0-9](?:[ .()+-]*[0-9]){9,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)*\\.(?!(?:[Pp][Nn][Gg]|[Jj][Pp][Gg]|[Jj][Pp][Ee][Gg]|[Gg][Ii][Ff]|[Ss][Vv][Gg]|[Ww][Ee][Bb][Pp]|[Aa][Vv][Ii][Ff]|[Ii][Cc][Oo]|[Jj][Ss]|[Mm][Jj][Ss]|[Tt][Ss]|[Cc][Ss][Ss]|[Hh][Tt][Mm][Ll]|[Jj][Ss][Oo][Nn]|[Mm][Dd]|[Tt][Xx][Tt]|[Pp][Dd][Ff]|[Zz][Ii][Pp])(?![A-Za-z0-9-]))[A-Za-z0-9-]+(?![A-Za-z0-9-]|\\.[A-Za-z0-9-])|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
           },
-          "description": "The task for this puzzle in English, 1 to 400 characters. No control, invisible (format), private-use or unassigned characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
+          "description": "The task for this puzzle in English, 1 to 400 characters. No control, invisible (format; U+200C and U+200D are allowed) or private-use characters, no < > ` \\, no link, email address, run of 10 or more digits (spaces . - + ( ) between them count) or chat invite host."
         }
       }
     },

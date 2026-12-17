@@ -4,15 +4,24 @@
 //
 // - TEXT_CONTROL runs on the string as it is. It refuses the C0 and C1 controls
 //   and DEL, the line and paragraph separators, every format character
-//   (\p{Cf}: zero-width characters, the soft hyphen, tag characters, the byte
-//   order mark and the bidirectional controls), private-use characters
-//   (\p{Co}) and unassigned code points (\p{Cn}).
-// - TEXT_URL, TEXT_EMAIL, TEXT_DIGITS and TEXT_INVITE run on an NFKC-normalised
-//   copy, so full-width "ｈｔｔｐｓ：／／" reads as "https://". The stored text is
-//   never changed.
+//   (\p{Cf}: the zero-width space, the soft hyphen, tag characters, the byte
+//   order mark and the bidirectional controls) and private-use characters
+//   (\p{Co}). Two format characters are allowed: the zero-width non-joiner and
+//   joiner (U+200C, U+200D), which Persian and Indic writing and joined emoji
+//   need. Unassigned code points (\p{Cn}) are not refused: each engine's
+//   Unicode version differs, so the three checkers would disagree.
+// - TEXT_URL, TEXT_EMAIL, TEXT_DIGITS and TEXT_INVITE run on a copy that is
+//   NFKC-normalised and then has U+200C and U+200D removed, so full-width
+//   "ｈｔｔｐｓ：／／" reads as "https://" and "wa\u200d.me" as "wa.me". The stored
+//   text is never changed.
 // - TEXT_WORD runs on the string as it is, on Indonesian strings only.
 
-export const TEXT_CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\p{Cf}\p{Co}\p{Cn}]/u;
+export const TEXT_CONTROL = /(?![\u200c\u200d])[\u0000-\u001f\u007f-\u009f\u2028\u2029\p{Cf}\p{Co}]/u;
+/** The allowed joiners, removed from the copy the link, email, digit and invite patterns read. */
+export const JOINERS = /[\u200c\u200d]/gu;
+
+/** The copy the link, email, digit and invite patterns read: NFKC, then without U+200C and U+200D. */
+export const matchCopy = (value) => value.normalize('NFKC').replace(JOINERS, '');
 export const TEXT_MARKUP = /[<>`\\]/;
 export const TEXT_URL = /:\/\/|www\./i;
 export const TEXT_EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
@@ -41,12 +50,12 @@ export const codePoint = (s) => `U+${s.codePointAt(0).toString(16).toUpperCase()
 
 /**
  * The link, email, digit and invite findings for one string, matched on its
- * NFKC form. Each finding is { code, found? }, in this fixed order.
+ * matchCopy. Each finding is { code, found? }, in this fixed order.
  * @param {string} value
  * @returns {Array<{ code: 'TEXT_URL' | 'TEXT_EMAIL' | 'TEXT_DIGITS' | 'TEXT_INVITE', found?: string }>}
  */
 export function contactFindings(value) {
-  const nfkc = value.normalize('NFKC');
+  const nfkc = matchCopy(value);
   const found = [];
   if (TEXT_URL.test(nfkc)) {
     found.push({ code: 'TEXT_URL' });

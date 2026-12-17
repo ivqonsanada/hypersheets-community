@@ -142,13 +142,13 @@ PR-mu hanya mengubah satu folder di `packs/`, dan folder itu hanya berisi `pack.
 
 Ditolak di string mana pun dalam paket:
 
-- karakter kontrol, pemisah baris, dan karakter tak terlihat: karakter format seperti spasi lebar nol, tanda hubung lunak (soft hyphen), karakter tag, BOM, dan karakter arah teks (`\p{Cf}`), karakter pakai pribadi (`\p{Co}`), dan code point yang belum diberi arti (`\p{Cn}`). Akibatnya, emoji gabungan yang memakai penyambung lebar nol (ZWJ) juga ditolak;
+- karakter kontrol, pemisah baris, dan karakter tak terlihat: karakter format seperti spasi lebar nol, tanda hubung lunak (soft hyphen), karakter tag, BOM, dan karakter arah teks (`\p{Cf}`), serta karakter pakai pribadi (`\p{Co}`). Dua karakter format tetap boleh: penyambung dan pemisah lebar nol (U+200D dan U+200C), karena emoji gabungan dan tulisan Persia atau India memerlukannya;
 - `://` dan `www.`;
 - alamat email (nama berkas seperti `logo@2x.png` bukan alamat email, karena bagian terakhirnya ekstensi berkas);
 - 10 angka atau lebih yang berderet atau hanya dipisah spasi, `.`, `-`, `+`, `(`, atau `)`, seperti `0812 3456 7890` atau `+62-812-3456-7890`. Alamat IP yang panjang ikut tertolak, jadi pakai contoh yang pendek (`192.0.2.1`);
 - alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`).
 
-Huruf besar dan kecil sama saja. Tautan, email, angka, dan undangan dicek pada salinan teks yang sudah dinormalkan ke NFKC, jadi huruf lebar penuh seperti `ｈｔｔｐｓ：／／` tetap ketahuan. Teks yang tersimpan enggak diubah. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
+Huruf besar dan kecil sama saja. Tautan, email, angka, dan undangan dicek pada salinan teks yang sudah dinormalkan ke NFKC dan dibersihkan dari U+200C dan U+200D, jadi huruf lebar penuh seperti `ｈｔｔｐｓ：／／` dan `wa.me` yang disisipi penyambung tetap ketahuan. Teks yang tersimpan enggak diubah. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
 
 Teks berbahasa Indonesia ditulis dengan kata pelajar Hyper Sheets: "enggak" dan "ingin". Kata `gak`, `nggak`, dan `pengin` ditolak sebagai kata utuh, dengan huruf besar maupun kecil. Aturan teks ini juga berlaku untuk judul dan deskripsi tema.
 
@@ -339,13 +339,13 @@ The steps are the same as for a theme, with the pack folder and sample: copy `ex
 
 Refused in any string of a pack:
 
-- control characters, line separators and invisible characters: format characters such as zero-width spaces, the soft hyphen, tag characters, the byte order mark and the text-direction characters (`\p{Cf}`), private-use characters (`\p{Co}`) and unassigned code points (`\p{Cn}`). Emoji joined with a zero-width joiner (ZWJ) are refused too, as a result;
+- control characters, line separators and invisible characters: format characters such as zero-width spaces, the soft hyphen, tag characters, the byte order mark and the text-direction characters (`\p{Cf}`), and private-use characters (`\p{Co}`). Two format characters are allowed: the zero-width joiner and non-joiner (U+200D and U+200C), which joined emoji and Persian or Indic writing need;
 - `://` and `www.`;
 - email addresses (a file name like `logo@2x.png` is not one, since its last part is a file extension);
 - 10 or more digits next to each other or joined only by spaces, `.`, `-`, `+`, `(` or `)`, such as `0812 3456 7890` or `+62-812-3456-7890`. A long IP address is refused too, so use a short one in examples (`192.0.2.1`);
 - chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`).
 
-Letter case does not matter. Links, emails, digits and invites are checked on a copy of the text normalised to NFKC, so full-width letters such as `ｈｔｔｐｓ：／／` are still caught. The stored text is not changed. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
+Letter case does not matter. Links, emails, digits and invites are checked on a copy of the text normalised to NFKC, with U+200C and U+200D taken out, so full-width letters such as `ｈｔｔｐｓ：／／` and a `wa.me` with a joiner inside are still caught. The stored text is not changed. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
 
 Indonesian text uses the Hyper Sheets learner words "enggak" and "ingin". The words `gak`, `nggak` and `pengin` are refused as whole words, in any letter case. These text rules apply to a theme's title and description too.
 

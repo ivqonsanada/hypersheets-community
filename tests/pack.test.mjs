@@ -104,6 +104,7 @@ const invalid = {
   'text-soft-hyphen': ['TEXT_CHAR'],
   'text-tag-chars': ['TEXT_CHAR'],
   'text-email-zero-width': ['TEXT_CHAR'],
+  'text-joiner-host': ['TEXT_INVITE'],
   'text-fullwidth-url': ['TEXT_URL'],
   'text-digits-spaces': ['TEXT_DIGITS'],
   'text-digits-plus': ['TEXT_DIGITS', 'TEXT_DIGITS'],
@@ -120,8 +121,15 @@ for (const [name, expected] of Object.entries(invalid)) {
   });
 }
 
+test('accepted fixtures pass: joined emoji and Persian with U+200C and U+200D', () => {
+  const { pack, errors } = check('accepted/joiners', 'joiners');
+  assert.deepEqual(errors, []);
+  assert.match(JSON.stringify(pack), /\u200d/);
+  assert.match(JSON.stringify(pack), /\u200c/);
+});
+
 test('accepted fixtures pass: a file name like logo@2x.png is not an email address', () => {
-  assert.deepEqual(readdirSync(dir('accepted')).sort(), ['email-extension']);
+  assert.deepEqual(readdirSync(dir('accepted')).sort(), ['email-extension', 'joiners']);
   const { pack, errors } = check('accepted/email-extension', 'email-extension');
   assert.deepEqual(errors, []);
   assert.match(JSON.stringify(pack), /logo@2x\.png/);
@@ -403,8 +411,8 @@ const lineCodes = (value) => {
   return codes(p, 'contoh');
 };
 
-test('11.2: format, private-use and unassigned characters are refused in every string, code too', () => {
-  for (const ch of ['\u200b', '\u200c', '\u200d', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u0378', '\u{10FFFF}', '\u206a', '\u180e']) {
+test('11.2: format and private-use characters are refused in every string, code too', () => {
+  for (const ch of ['\u200b', '\u2060', '\u00ad', '\ufeff', '\u{E0041}', '\u{E007F}', '\ue000', '\u{F0000}', '\u206a', '\u180e']) {
     assert.deepEqual(lineCodes(`  <li>Beras${ch}</li>`), ['TEXT_CHAR'], JSON.stringify(ch));
   }
   // in an id too: every string is walked
@@ -413,6 +421,21 @@ test('11.2: format, private-use and unassigned characters are refused in every s
   assert.ok(codes(p, 'contoh').includes('TEXT_CHAR'));
   // a plain emoji, an accent and a variation selector are not format characters
   assert.deepEqual(lineCodes('  <li>Beras 🍚 café ❤\ufe0f</li>'), []);
+  // the joiners are allowed, and unassigned code points are not refused
+  assert.deepEqual(lineCodes('\u{1F468}\u200d\u{1F469}\u200d\u{1F467} می\u200cخواهم'), []);
+  assert.deepEqual(lineCodes('a\u0378 b\u{10FFFF}'), []);
+});
+
+test('11.2: the joiners are removed before links, emails, digit runs and invites are matched', () => {
+  for (const [value, code] of [
+    ['wa\u200d.me/62', 'TEXT_INVITE'],
+    ['t\u200c.me/grup', 'TEXT_INVITE'],
+    ['kak\u200d@gmail\u200d.com', 'TEXT_EMAIL'],
+    ['ww\u200dw.contoh', 'TEXT_URL'],
+    ['0812\u200d3456\u200d7890', 'TEXT_DIGITS'],
+  ]) {
+    assert.deepEqual(lineCodes(value), [code], JSON.stringify(value));
+  }
 });
 
 test('11.2: links, emails, digit runs and invites are matched on the NFKC form', () => {
