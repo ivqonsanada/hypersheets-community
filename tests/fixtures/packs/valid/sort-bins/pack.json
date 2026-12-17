@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "slug": "sort-bins",
+  "title": {
+    "id": "Memilah HTML",
+    "en": "Sorting HTML"
+  },
+  "description": {
+    "id": "Tiga latihan memilah.",
+    "en": "Three sorting puzzles."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "tag-blok-inline",
+      "brief": {
+        "id": "Masukkan tiap tag ke wadahnya: blok atau inline.",
+        "en": "Put each tag in its bin: block or inline."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "blok",
+            "label": {
+              "id": "Blok",
+              "en": "Block"
+            },
+            "hint": {
+              "id": "mulai di baris baru",
+              "en": "starts on a new line"
+            }
+          },
+          {
+            "id": "inline",
+            "label": "Inline",
+            "hint": {
+              "id": "mengalir di dalam teks",
+              "en": "flows inside the text"
+            }
+          }
+        ],
+        "items": [
+          {
+            "id": "p",
+            "text": "<p>",
+            "bin": "blok",
+            "why": {
+              "id": "Paragraf selalu mulai di baris baru.",
+              "en": "A paragraph always starts on a new line."
+            }
+          },
+          {
+            "id": "div",
+            "text": "<div>",
+            "bin": "blok"
+          },
+          {
+            "id": "a",
+            "text": "<a>",
+            "bin": "inline",
+            "why": {
+              "id": "Tautan bisa ada di tengah kalimat.",
+              "en": "A link can sit in the middle of a sentence."
+            }
+          },
+          {
+            "id": "strong",
+            "text": "<strong>",
+            "bin": "inline"
+          },
+          {
+            "id": "h1",
+            "text": "<h1>",
+            "bin": "blok"
+          },
+          {
+            "id": "em",
+            "text": "<em>",
+            "bin": "inline"
+          }
+        ],
+        "sample": 4
+      }
+    },
+    {
+      "id": "head-atau-body",
+      "brief": {
+        "id": "Mana yang masuk head, mana yang masuk body?",
+        "en": "Which goes in head, and which in body?"
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "shuffle": false,
+        "bins": [
+          {
+            "id": "head",
+            "label": "head"
+          },
+          {
+            "id": "body",
+            "label": "body"
+          }
+        ],
+        "items": [
+          {
+            "id": "title",
+            "text": "<title>",
+            "bin": "head"
+          },
+          {
+            "id": "meta",
+            "text": "<meta charset=\"utf-8\">",
+            "bin": "head"
+          },
+          {
+            "id": "h1",
+            "text": "<h1>",
+            "bin": "body"
+          },
+          {
+            "id": "img",
+            "text": "<img>",
+            "bin": "body"
+          }
+        ]
+      }
+    },
+    {
+      "id": "jenis-berkas",
+      "brief": {
+        "id": "Masukkan tiap berkas ke bahasanya.",
+        "en": "Put each file with its language."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "html",
+            "label": "HTML"
+          },
+          {
+            "id": "css",
+            "label": "CSS"
+          },
+          {
+            "id": "js",
+            "label": "JavaScript"
+          }
+        ],
+        "items": [
+          {
+            "id": "index",
+            "text": "index.html",
+            "bin": "html"
+          },
+          {
+            "id": "gaya",
+            "text": "gaya.css",
+            "bin": "css"
+          },
+          {
+            "id": "app",
+            "text": "app.js",
+            "bin": "js"
+          },
+          {
+            "id": "tentang",
+            "text": "tentang.html",
+            "bin": "html"
+          }
+        ]
+      }
+    }
+  ]
+}

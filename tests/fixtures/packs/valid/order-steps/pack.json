@@ -1,0 +1,150 @@
+{
+  "schema": 1,
+  "slug": "order-steps",
+  "title": {
+    "id": "Urutan HTML",
+    "en": "HTML order"
+  },
+  "description": {
+    "id": "Tiga latihan menyusun urutan.",
+    "en": "Three ordering puzzles."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "kerangka-halaman",
+      "brief": {
+        "id": "Susun kerangka halaman HTML dari baris pertama sampai terakhir.",
+        "en": "Put the skeleton of an HTML page in order, from the first line to the last."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "list",
+        "language": "html",
+        "steps": [
+          {
+            "id": "doctype",
+            "text": "<!DOCTYPE html>",
+            "why": {
+              "id": "Baris pertama memberi tahu browser bahwa ini HTML modern.",
+              "en": "The first line tells the browser this is modern HTML."
+            }
+          },
+          {
+            "id": "html-open",
+            "text": "<html lang=\"id\">"
+          },
+          {
+            "id": "head",
+            "text": "<head><title>Halo</title></head>",
+            "indent": 1,
+            "why": {
+              "id": "head berisi info tentang halaman, misalnya judul tab.",
+              "en": "head holds facts about the page, such as the tab title."
+            }
+          },
+          {
+            "id": "body",
+            "text": "<body><p>Halo!</p></body>",
+            "indent": 1,
+            "why": {
+              "id": "body berisi yang tampil di layar, dan datang setelah head.",
+              "en": "body holds what shows on screen, and comes after head."
+            }
+          },
+          {
+            "id": "html-close",
+            "text": "</html>"
+          }
+        ],
+        "extra": [
+          {
+            "id": "style-tag",
+            "text": "<style>",
+            "why": {
+              "id": "Tag ini sendirian enggak lengkap: tag pembukanya belum punya penutup.",
+              "en": "On its own this tag is incomplete: it has no closing tag."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tautan",
+      "brief": {
+        "id": "Susun potongan-potongan ini menjadi satu tautan ke halaman tentang.",
+        "en": "Put these pieces together into one link to the about page."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "inline",
+        "language": "html",
+        "shuffle": true,
+        "steps": [
+          {
+            "id": "open",
+            "text": "<a"
+          },
+          {
+            "id": "href",
+            "text": "href=\"/tentang\">"
+          },
+          {
+            "id": "label",
+            "text": "Tentang kami"
+          },
+          {
+            "id": "close",
+            "text": "</a>"
+          }
+        ]
+      }
+    },
+    {
+      "id": "daftar-belanja",
+      "brief": {
+        "id": "Susun daftar belanja ini. Dua butir di tengah boleh bertukar tempat.",
+        "en": "Put this shopping list in order. The two middle items may swap places."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "language": "html",
+        "intro": {
+          "id": "Urutan butir di tengah enggak penting, asal keduanya di dalam ul.",
+          "en": "The order of the middle items does not matter, as long as both sit inside ul."
+        },
+        "steps": [
+          {
+            "id": "ul-open",
+            "text": "<ul>"
+          },
+          {
+            "id": "beras",
+            "text": "<li>Beras</li>",
+            "indent": 1
+          },
+          {
+            "id": "telur",
+            "text": "<li>Telur</li>",
+            "indent": 1
+          },
+          {
+            "id": "ul-close",
+            "text": "</ul>"
+          }
+        ],
+        "same": [
+          [
+            "beras",
+            "telur"
+          ]
+        ],
+        "extra": []
+      }
+    }
+  ]
+}

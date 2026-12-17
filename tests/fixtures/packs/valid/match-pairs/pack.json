@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "slug": "match-pairs",
+  "title": {
+    "id": "Pasangan HTML",
+    "en": "HTML pairs"
+  },
+  "description": {
+    "id": "Tiga latihan memasangkan.",
+    "en": "Three matching puzzles."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "tag-dan-gunanya",
+      "brief": {
+        "id": "Pasangkan tiap tag dengan gunanya. Ada satu guna yang enggak terpakai.",
+        "en": "Match each tag with what it does. One meaning is left over."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          {
+            "id": "a",
+            "text": "<a>"
+          },
+          {
+            "id": "img",
+            "text": "<img>"
+          },
+          {
+            "id": "ul",
+            "text": "<ul>"
+          }
+        ],
+        "right": [
+          {
+            "id": "link",
+            "text": {
+              "id": "Tautan ke halaman lain",
+              "en": "A link to another page"
+            }
+          },
+          {
+            "id": "picture",
+            "text": {
+              "id": "Gambar",
+              "en": "A picture"
+            }
+          },
+          {
+            "id": "list",
+            "text": {
+              "id": "Daftar berbutir",
+              "en": "A bulleted list"
+            }
+          },
+          {
+            "id": "table",
+            "text": {
+              "id": "Tabel",
+              "en": "A table"
+            }
+          }
+        ],
+        "pairs": [
+          {
+            "left": "a",
+            "right": "link",
+            "why": {
+              "id": "a dari kata anchor, jangkar sebuah tautan.",
+              "en": "a stands for anchor, the anchor of a link."
+            }
+          },
+          {
+            "left": "img",
+            "right": "picture"
+          },
+          {
+            "left": "ul",
+            "right": "list"
+          }
+        ]
+      }
+    },
+    {
+      "id": "atribut",
+      "brief": {
+        "id": "Pasangkan tiap atribut dengan tagnya.",
+        "en": "Match each attribute with its tag."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          {
+            "id": "href",
+            "text": "href"
+          },
+          {
+            "id": "src",
+            "text": "src"
+          }
+        ],
+        "right": [
+          {
+            "id": "a",
+            "text": "<a>"
+          },
+          {
+            "id": "img",
+            "text": "<img>"
+          }
+        ],
+        "pairs": [
+          {
+            "left": "href",
+            "right": "a"
+          },
+          {
+            "left": "src",
+            "right": "img"
+          }
+        ]
+      }
+    },
+    {
+      "id": "judul",
+      "brief": {
+        "id": "Pasangkan tiap tag judul dengan tingkatnya.",
+        "en": "Match each heading tag with its level."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "shuffle": true,
+        "left": [
+          {
+            "id": "h1",
+            "text": "<h1>"
+          },
+          {
+            "id": "h2",
+            "text": "<h2>"
+          }
+        ],
+        "right": [
+          {
+            "id": "utama",
+            "text": {
+              "id": "Judul utama halaman",
+              "en": "The main heading of the page"
+            }
+          },
+          {
+            "id": "bagian",
+            "text": {
+              "id": "Judul sebuah bagian",
+              "en": "The heading of a section"
+            }
+          },
+          {
+            "id": "kaki",
+            "text": {
+              "id": "Catatan kaki",
+              "en": "A footnote"
+            }
+          }
+        ],
+        "pairs": [
+          {
+            "left": "h1",
+            "right": "utama"
+          },
+          {
+            "left": "h2",
+            "right": "bagian"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "slug": "click-the-line",
+  "title": {
+    "id": "Cari yang salah",
+    "en": "Find the mistake"
+  },
+  "description": {
+    "id": "Tiga latihan mencari baris yang salah.",
+    "en": "Three find-the-line puzzles."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "tag-salah",
+      "brief": {
+        "id": "Ketuk setiap baris yang salah tulis.",
+        "en": "Tap each line that is written wrong."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "html",
+        "lines": [
+          "<ul>",
+          "  <li>Beras</li>",
+          "  <li>Telur<li>",
+          "  <li>Gula</li>",
+          "</ul>"
+        ],
+        "wrong": [
+          {
+            "line": 2,
+            "why": {
+              "id": "Tag penutupnya kurang garis miring: harus </li>.",
+              "en": "The closing tag is missing its slash: it should be </li>."
+            }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 1,
+            "why": {
+              "id": "Spasi di depan baris cuma untuk kerapian, dan enggak salah.",
+              "en": "The spaces before the line are only for tidiness, and are not wrong."
+            }
+          }
+        ],
+        "tell_count": true
+      }
+    },
+    {
+      "id": "css-salah",
+      "brief": {
+        "id": "Ketuk baris CSS yang salah.",
+        "en": "Tap the wrong CSS line."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "css",
+        "lines": [
+          "p {",
+          "  color: red",
+          "  font-size: 16px;",
+          "}"
+        ],
+        "wrong": [
+          {
+            "line": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "kalimat-salah",
+      "brief": {
+        "id": "Ketuk kalimat yang salah tentang HTML.",
+        "en": "Tap the sentence about HTML that is wrong."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "lines": [
+          {
+            "id": "HTML menyusun isi halaman.",
+            "en": "HTML structures the page content."
+          },
+          {
+            "id": "CSS mengatur tampilannya.",
+            "en": "CSS sets how it looks."
+          },
+          {
+            "id": "HTML adalah bahasa pemrograman.",
+            "en": "HTML is a programming language."
+          }
+        ],
+        "wrong": [
+          {
+            "line": 2,
+            "why": {
+              "id": "HTML adalah bahasa markup: isinya penanda, bukan perintah.",
+              "en": "HTML is a markup language: it marks things up and gives no commands."
+            }
+          }
+        ],
+        "decoys": []
+      }
+    }
+  ]
+}
