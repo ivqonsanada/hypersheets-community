@@ -402,6 +402,49 @@ test('the ci script runs from the command line', () => {
   }
 });
 
+test('owner-look matches are listed in the log and the step summary, and never refuse', () => {
+  const r = repo();
+  const summary = join(mkdtempSync(join(tmpdir(), 'hs-sum-')), 'summary.md');
+  const before = process.env.GITHUB_STEP_SUMMARY;
+  try {
+    const theme = JSON.parse(bawaan);
+    theme.description = { id: 'Tema tenang. Info di ig @tehku.', en: 'A calm theme, see tiktok.com/tehku.' };
+    r.write('themes/bawaan/theme.json', JSON.stringify(theme, null, 2));
+    r.commit('a theme with handles');
+    process.env.GITHUB_STEP_SUMMARY = summary;
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /Owner look \(advisory, not refused\): 3 match/);
+    assert.match(res.out, /look +"themes\/bawaan" description\.id handle "@tehku"/);
+    assert.match(res.out, /look +"themes\/bawaan" description\.en host "tiktok\.com"/);
+    const text = readFileSync(summary, 'utf8');
+    assert.match(text, /### Owner look \(advisory, not refused\)/);
+    assert.match(text, /\| `themes\/bawaan` \| `description\.id` \| word \| `ig` \|/);
+    assert.match(text, /\| theme \| `bawaan` \| ok \|/);
+  } finally {
+    if (before === undefined) {
+      delete process.env.GITHUB_STEP_SUMMARY;
+    } else {
+      process.env.GITHUB_STEP_SUMMARY = before;
+    }
+    r.done();
+    rmSync(dirname(summary), { recursive: true, force: true });
+  }
+});
+
+test('a theme with no owner-look match prints no owner-look list', () => {
+  const r = repo();
+  try {
+    r.write('themes/bawaan/theme.json', bawaan);
+    r.commit('add bawaan');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.doesNotMatch(res.out, /Owner look/);
+  } finally {
+    r.done();
+  }
+});
+
 test('DCO passes when every commit is signed off by its author', () => {
   const r = repo();
   try {

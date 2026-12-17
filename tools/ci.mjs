@@ -9,6 +9,8 @@
 //     notices and the root config) may be changed only by the code owner: a
 //     loud notice says so. Validates each changed theme or pack from the head
 //     commit (never from the working tree) and prints its kind, slug and hash.
+//     Lists the owner-look matches (social hosts, @handles, words such as dm or
+//     wa) for the owner to read; that list is advisory and never refuses.
 //
 //   node tools/ci.mjs --release --base <before> --head <after> --out <dir>
 //     After a push to main. Validates every theme and pack the push changed
@@ -26,6 +28,7 @@ import { changedPaths, readBlob, resolveBase, resolveCommit, treeEntry } from '.
 import { validateThemeBytes } from './lib/theme.mjs';
 import { validatePackBytes } from './lib/pack.mjs';
 import { contentHash } from './lib/canonical.mjs';
+import { ownerLook } from './lib/owner-look.mjs';
 
 /** The two kinds of community folder: where they live, their one file, and its check. */
 const KINDS = {
@@ -84,9 +87,26 @@ function checkFolder(kind, folder, head, cwd) {
   const bytes = readBlob(entry.sha, cwd);
   const { value, errors } = check(bytes, folder);
   if (errors.length > 0) {
-    return { ...result, status: 'invalid', errors };
+    return { ...result, status: 'invalid', errors, value };
   }
-  return { ...result, status: 'ok', slug: value.slug, hash: contentHash(value), bytes };
+  return { ...result, status: 'ok', slug: value.slug, hash: contentHash(value), bytes, value };
+}
+
+const LOOK_ROWS = 100;
+
+/** The owner-look table for the step summary, cut at LOOK_ROWS rows. */
+function ownerLookSummary(looks) {
+  const rows = looks.slice(0, LOOK_ROWS).map((l) => `| \`${l.where}\` | \`${l.path}\` | ${l.kind} | \`${l.found}\` |`);
+  return [
+    '',
+    `### Owner look (advisory, not refused)`,
+    '',
+    'Social hosts, @handles and the words dm, ig, wa, line, discord and telegram. A person may use them to move a learner to another app; most are harmless. Read each in context.',
+    '',
+    '| Folder | Where | Kind | Found |\n| --- | --- | --- | --- |',
+    ...rows,
+    looks.length > LOOK_ROWS ? `\n${looks.length - LOOK_ROWS} more in the job log.` : '',
+  ].join('\n');
 }
 
 export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, err = console.error } = {}) {
@@ -194,6 +214,15 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     log('No theme or pack changed.');
   }
 
+  // Advisory only: listed for the owner, never a reason to refuse.
+  const looks = args.release ? [] : results.flatMap((r) => (r.value === undefined ? [] : ownerLook(r.value).map((l) => ({ ...l, where: `${KINDS[r.kind].dir}/${r.folder}` }))));
+  if (looks.length > 0) {
+    log(`\nOwner look (advisory, not refused): ${looks.length} match(es) to read in context`);
+    for (const l of looks) {
+      log(`  look     ${q(l.where)} ${l.path} ${l.kind} ${q(l.found)}`);
+    }
+  }
+
   if (process.env.GITHUB_STEP_SUMMARY) {
     const rows = results.map((r) => `| ${r.kind} | \`${r.folder}\` | ${r.status} | ${r.hash ? `\`${r.hash}\`` : (r.errors ?? []).map((e) => e.code).join(', ')} |`);
     const summary = [
@@ -201,6 +230,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       '',
       rows.length ? '| Kind | Folder | Status | Content hash or errors |\n| --- | --- | --- | --- |\n' + rows.join('\n') : 'No theme or pack changed.',
       buckets.owner.length && !args.release ? '\n**Owner review needed:** this change touches repository files.' : '',
+      looks.length ? ownerLookSummary(looks) : '',
       '',
     ].join('\n');
     appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
