@@ -5,7 +5,7 @@ import { CONTRAST_RULES } from '../tools/lib/contrast.mjs';
 import { TOKEN_KEYS } from '../tools/lib/theme.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'themes/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
+const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
 
 test('the docs hold no em or en dashes, and the Indonesian follows the house words', () => {
   for (const file of docs) {
@@ -27,5 +27,7 @@ test('CONTRIBUTING lists every token and every contrast floor', () => {
 });
 
 test('the legal code link is the official one', () => {
-  assert.ok(read('themes/LICENSE.md').includes('https://creativecommons.org/licenses/by/4.0/legalcode'));
+  for (const file of ['themes/LICENSE.md', 'packs/LICENSE.md']) {
+    assert.ok(read(file).includes('https://creativecommons.org/licenses/by/4.0/legalcode'), file);
+  }
 });
