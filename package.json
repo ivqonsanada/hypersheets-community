@@ -1,0 +1,15 @@
+{
+  "name": "hypersheets-community",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validate": "node tools/validate.mjs",
+    "hash": "node tools/hash.mjs",
+    "ci": "node tools/ci.mjs",
+    "dco": "node tools/dco.mjs"
+  }
+}
