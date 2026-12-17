@@ -128,18 +128,18 @@ PR-mu hanya mengubah satu folder di `packs/`, dan folder itu hanya berisi `pack.
 - `slug`, `author.github`, dan `license`: sama seperti tema.
 - `title.id` dan `title.en`: 1 sampai 40 karakter. `description.id` dan `description.en`: 1 sampai 200. `brief.id` dan `brief.en` (tugas untuk tiap soal): 1 sampai 400.
 - `topic`: salah satu dari `html`, `css`, `javascript`, `python`, `sql`, `git`, `terminal`, `umum`.
-- `items`: 3 sampai 30 soal, masing-masing `id`, `brief`, dan `spec`. `id` soal dan setiap `id` di dalam `spec`: huruf kecil, angka, dan tanda hubung, diawali huruf atau angka, paling panjang 32 karakter (`^[a-z0-9][a-z0-9-]{0,31}$`), dan enggak boleh kembar dalam daftarnya.
+- `items`: 3 sampai 30 soal, masing-masing `id`, `brief`, dan `spec`. `id` soal dan setiap `id` di dalam `spec`: huruf kecil, angka, dan tanda hubung, diawali huruf atau angka, paling panjang 32 karakter (`^[a-z0-9][a-z0-9-]{0,31}$`). `id` soal enggak boleh kembar, dan di dalam satu `spec` setiap `id` hanya boleh muncul sekali di semua daftarnya (`steps` dan `extra`, `bins` dan `items`, `left` dan `right`).
 - Berkas paling besar 64 KiB. Satu kunci enggak boleh muncul dua kali dalam satu objek, dan angka ditulis sebagai bilangan bulat.
 - Teks untuk pelajar ditulis `{ "id": "...", "en": "..." }`, atau satu string untuk kode, angka, dan nama yang sama di kedua bahasa. Panjangnya 1 sampai 300 karakter, kecuali judul, deskripsi, dan brief.
 - `language` (hanya di `order-steps` dan `click-the-line`): salah satu dari `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
 
-Ditolak di string mana pun dalam paket: karakter kontrol, karakter arah teks, dan pemisah baris; `://` dan `www.`; alamat email; deretan 10 angka atau lebih; dan alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), dengan huruf besar maupun kecil. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
+Ditolak di string mana pun dalam paket: karakter kontrol, karakter arah teks, dan pemisah baris; `://` dan `www.`; alamat email (nama berkas seperti `logo@2x.png` bukan alamat email, karena bagian terakhirnya ekstensi berkas); deretan 10 angka atau lebih; dan alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), dengan huruf besar maupun kecil. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
 
 Teks berbahasa Indonesia ditulis dengan kata pelajar Hyper Sheets: "enggak" dan "ingin". Kata `gak`, `nggak`, dan `pengin` ditolak sebagai kata utuh, dengan huruf besar maupun kecil.
 
 #### Empat jenis soal
 
-Setiap `spec` boleh punya `intro` (teks) dan `shuffle` (`true` atau `false`). Contoh kecil untuk tiap jenis:
+Setiap `spec` boleh punya `intro` (teks) dan `shuffle` (`true` atau `false`; di `order-steps` hanya `true`, karena `false` menampilkan langkahnya sudah urut). Contoh kecil untuk tiap jenis:
 
 `order-steps`, menyusun urutan. `extra` berisi langkah yang enggak termasuk:
 
@@ -189,16 +189,16 @@ Setiap `spec` boleh punya `intro` (teks) dan `shuffle` (`true` atau `false`). Co
 
 | Jenis | Kunci | Aturan |
 | --- | --- | --- |
-| `order-steps` | `steps`, boleh juga `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 sampai 10, masing-masing `{id, text, why?, indent?}` dengan `indent` 0 sampai 8; `extra` 0 sampai 5 dengan bentuk yang sama; `id` enggak boleh kembar di `steps` dan `extra`; `same`: grup berisi 2 `id` langkah atau lebih yang urutannya bebas, satu `id` paling banyak di satu grup |
+| `order-steps` | `steps`, boleh juga `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 sampai 10, masing-masing `{id, text, why?, indent?}` dengan `indent` 0 sampai 8; `extra` 0 sampai 5 dengan bentuk yang sama; `id` enggak boleh kembar di `steps` dan `extra`; `same`: grup berisi 2 `id` langkah atau lebih yang urutannya bebas, satu `id` paling banyak di satu grup, langkah-langkah satu grup bersebelahan di `steps`, dan satu grup enggak boleh berisi semua langkah kalau `extra` kosong; `shuffle` enggak boleh `false` |
 | `sort-bins` | `bins`, `items`, boleh juga `sample` | `bins` 2 sampai 5, masing-masing `{id, label, hint?}`; `items` 4 sampai 24, masing-masing `{id, text, bin, why?}` dengan `bin` salah satu wadah; setiap wadah berisi paling sedikit satu soal; `sample` bilangan bulat dari jumlah wadah sampai jumlah item |
 | `match-pairs` | `left`, `right`, `pairs` | `left` 2 sampai 8; `right` dari jumlah `left` sampai jumlah `left` + 3, masing-masing `{id, text}`; `pairs` satu untuk setiap kartu kiri, masing-masing `{left, right, why?}`, dan satu kartu kanan enggak dipakai dua kali |
-| `click-the-line` | `lines`, `wrong`, boleh juga `language`, `decoys`, `tell_count` | `lines` 3 sampai 40; `wrong` 1 sampai 5, masing-masing `{line, why?}` dengan `line` di dalam `lines` dan enggak kembar; `decoys` 0 sampai 5, masing-masing `{line, why}`, baris benar yang terlihat salah, bukan baris di `wrong`; tanpa `fix` dan `wrong_count` |
+| `click-the-line` | `lines`, `wrong`, boleh juga `language`, `decoys`, `tell_count` | `lines` 3 sampai 40; `wrong` 1 sampai 5 dan lebih sedikit dari jumlah `lines`, masing-masing `{line, why?}` dengan `line` di dalam `lines` dan enggak kembar; `decoys` 0 sampai 5, masing-masing `{line, why}`, baris benar yang terlihat salah, bukan baris di `wrong`, dan enggak kembar; tanpa `fix` dan `wrong_count` |
 
 Jenis lain belum diterima di skema 1.
 
 #### Kode galat paket
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Artinya ditulis di awal `tools/lib/pack.mjs`.
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_SHUFFLE`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Artinya ditulis di awal `tools/lib/pack.mjs`.
 
 Hash paket dihitung dengan cara yang sama seperti hash tema.
 
@@ -310,31 +310,31 @@ The steps are the same as for a theme, with the pack folder and sample: copy `ex
 - `slug`, `author.github` and `license`: as for themes.
 - `title.id` and `title.en`: 1 to 40 characters. `description.id` and `description.en`: 1 to 200. `brief.id` and `brief.en` (the task for each puzzle): 1 to 400.
 - `topic`: one of `html`, `css`, `javascript`, `python`, `sql`, `git`, `terminal`, `umum`.
-- `items`: 3 to 30 puzzles, each with `id`, `brief` and `spec`. A puzzle `id` and every `id` inside a `spec`: lowercase letters, digits and hyphens, starting with a letter or digit, at most 32 characters (`^[a-z0-9][a-z0-9-]{0,31}$`), and unique in its list.
+- `items`: 3 to 30 puzzles, each with `id`, `brief` and `spec`. A puzzle `id` and every `id` inside a `spec`: lowercase letters, digits and hyphens, starting with a letter or digit, at most 32 characters (`^[a-z0-9][a-z0-9-]{0,31}$`). Puzzle ids are unique, and inside one `spec` each id appears once across all its lists (`steps` with `extra`, `bins` with `items`, `left` with `right`).
 - At most 64 KiB per file. A key may not appear twice in one object, and numbers are written as integers.
 - Learner-facing text is `{ "id": "...", "en": "..." }`, or one string for code, numbers and names that read the same in both languages. It is 1 to 300 characters, except titles, descriptions and briefs.
 - `language` (in `order-steps` and `click-the-line` only): one of `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
 
-Refused in any string of a pack: control, text-direction and line separator characters; `://` and `www.`; email addresses; runs of 10 or more digits; and chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), in any letter case. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
+Refused in any string of a pack: control, text-direction and line separator characters; `://` and `www.`; email addresses (a file name like `logo@2x.png` is not one, since its last part is a file extension); runs of 10 or more digits; and chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), in any letter case. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
 
 Indonesian text uses the Hyper Sheets learner words "enggak" and "ingin". The words `gak`, `nggak` and `pengin` are refused as whole words, in any letter case.
 
 #### The four kinds
 
-Every `spec` may have `intro` (a text) and `shuffle` (`true` or `false`). The Indonesian section above has a tiny example of each kind.
+Every `spec` may have `intro` (a text) and `shuffle` (`true` or `false`; in `order-steps` only `true`, since `false` would show the steps already in order). The Indonesian section above has a tiny example of each kind.
 
 | Kind | Keys | Rules |
 | --- | --- | --- |
-| `order-steps` | `steps`, and optionally `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 to 10, each `{id, text, why?, indent?}` with `indent` 0 to 8; `extra` (steps that do not belong) 0 to 5 of the same shape; ids unique across `steps` and `extra`; `same`: groups of 2 or more step ids whose order does not matter, each id in one group at most |
+| `order-steps` | `steps`, and optionally `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 to 10, each `{id, text, why?, indent?}` with `indent` 0 to 8; `extra` (steps that do not belong) 0 to 5 of the same shape; ids unique across `steps` and `extra`; `same`: groups of 2 or more step ids whose order does not matter, each id in one group at most, the steps of a group next to each other in `steps`, and no single group holding every step when `extra` is empty; `shuffle` not `false` |
 | `sort-bins` | `bins`, `items`, and optionally `sample` | `bins` 2 to 5, each `{id, label, hint?}`; `items` 4 to 24, each `{id, text, bin, why?}` with `bin` an existing bin; every bin holds at least one item; `sample` an integer from the number of bins to the number of items |
 | `match-pairs` | `left`, `right`, `pairs` | `left` 2 to 8; `right` from `left`'s count to `left`'s count + 3, each `{id, text}`; `pairs` one per left card, each `{left, right, why?}`, no right card used twice; unpaired right cards are decoys |
-| `click-the-line` | `lines`, `wrong`, and optionally `language`, `decoys`, `tell_count` | `lines` 3 to 40; `wrong` 1 to 5, each `{line, why?}` with `line` a 0-based index into `lines`, no index twice; `decoys` 0 to 5, each `{line, why}`, a right line that looks wrong, never a wrong line; no `fix`, no `wrong_count` |
+| `click-the-line` | `lines`, `wrong`, and optionally `language`, `decoys`, `tell_count` | `lines` 3 to 40; `wrong` 1 to 5 and fewer than `lines`, each `{line, why?}` with `line` a 0-based index into `lines`, no index twice; `decoys` 0 to 5, each `{line, why}`, a right line that looks wrong, never a wrong line, no index twice; no `fix`, no `wrong_count` |
 
 Other kinds are not accepted in schema 1.
 
 #### Pack error codes
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Their meanings are written at the top of `tools/lib/pack.mjs`.
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_SHUFFLE`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Their meanings are written at the top of `tools/lib/pack.mjs`.
 
 A pack's hash is computed the same way as a theme's.
 

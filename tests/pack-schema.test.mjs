@@ -161,16 +161,18 @@ test('the text patterns refuse what the validator refuses', () => {
   for (const bad of ['https://x', 'www.x', 'WWW.x', 'a@b.co', '0812345678', 'wa.me/1', 'ke t.me/x', 'chat.whatsapp.com/x', 'discord.gg/x', 'discord.com/invite/x']) {
     assert.ok(safe.test(bad), bad);
   }
-  for (const fine of ['git.merge()', 'halo.txt', '@types/node', '123456789', 'Teh Hijau 🍵']) {
+  for (const fine of ['logo@2x.png', 'foto@3X.JPEG', 'git.merge()', 'halo.txt', '@types/node', '123456789', 'Teh Hijau 🍵']) {
     assert.ok(!safe.test(fine), fine);
   }
 });
 
-test('every passing fixture conforms to the schema', () => {
-  for (const kind of readdirSync(dir('valid'))) {
-    const { pack, errors } = validatePackBytes(readFileSync(`${dir(`valid/${kind}`)}/pack.json`), { folder: kind });
-    assert.deepEqual(errors, []);
-    assert.ok(conforms(pack, schema), kind);
+test('every passing and accepted fixture conforms to the schema', () => {
+  for (const group of ['valid', 'accepted']) {
+    for (const name of readdirSync(dir(group))) {
+      const { pack, errors } = validatePackBytes(readFileSync(`${dir(`${group}/${name}`)}/pack.json`), { folder: name });
+      assert.deepEqual(errors, []);
+      assert.ok(conforms(pack, schema), name);
+    }
   }
 });
 
@@ -182,6 +184,7 @@ const validatorOnly = new Set([
   'order-same-twice', 'order-same-ref', 'sort-bin-ref', 'sort-bin-empty', 'sort-sample',
   'match-right-count', 'match-pair-ref', 'match-pair-right-twice', 'match-pair-missing',
   'click-line-range', 'click-wrong-twice', 'click-decoy-wrong',
+  'spec-id-across-lists', 'order-same-apart', 'order-same-all', 'click-all-wrong', 'click-decoy-twice',
 ]);
 
 test('the schema refuses every failing fixture except those only the validator can judge', () => {

@@ -92,6 +92,13 @@ const invalid = {
   'click-line-range': ['SPEC_RANGE'],
   'click-wrong-twice': ['SPEC_LINE'],
   'click-decoy-wrong': ['SPEC_LINE'],
+  // section 11.1
+  'spec-id-across-lists': ['ID_DUPLICATE'],
+  'order-shuffle-false': ['SPEC_SHUFFLE'],
+  'order-same-apart': ['SPEC_SAME'],
+  'order-same-all': ['SPEC_SAME'],
+  'click-all-wrong': ['SPEC_COUNT'],
+  'click-decoy-twice': ['SPEC_LINE'],
 };
 
 test('every failing fixture has a case here, and every case a fixture', () => {
@@ -104,6 +111,13 @@ for (const [name, expected] of Object.entries(invalid)) {
     assert.deepEqual(errors.map((e) => e.code), expected, JSON.stringify(errors, null, 2));
   });
 }
+
+test('accepted fixtures pass: a file name like logo@2x.png is not an email address', () => {
+  assert.deepEqual(readdirSync(dir('accepted')).sort(), ['email-extension']);
+  const { pack, errors } = check('accepted/email-extension', 'email-extension');
+  assert.deepEqual(errors, []);
+  assert.match(JSON.stringify(pack), /logo@2x\.png/);
+});
 
 test('every error code has a failing fixture or a case below, and is listed', () => {
   const fromFixtures = new Set(Object.values(invalid).flat());
@@ -241,7 +255,7 @@ test('links, emails, long digit runs and invite hosts are refused anywhere, in e
 });
 
 test('names that only look like those pass', () => {
-  for (const s of ['git.merge()', 'obj.set.meta', 'halo.txt', 'npm i @types/node', 'a @ b', '@media (width > 40em)', 'www', 'http:/x', '123456789', '12 345 678 901', 'swa.mena', 'discord.com']) {
+  for (const s of ['logo@2x.png', 'foto@3X.JPEG', 'a@b.c.md', 'bundle@1.0.0.js', 'git.merge()', 'obj.set.meta', 'halo.txt', 'npm i @types/node', 'a @ b', '@media (width > 40em)', 'www', 'http:/x', '123456789', '12 345 678 901', 'swa.mena', 'discord.com']) {
     const p = ok(base());
     p.items[CLICK].spec.lines[1] = s;
     assert.deepEqual(codes(p, 'contoh'), [], s);
@@ -329,4 +343,46 @@ test('the slug is checked against the folder only when a folder is given', () =>
   const bytes = load('invalid/slug-folder');
   assert.deepEqual(validatePackBytes(bytes).errors, []);
   assert.deepEqual(validatePackBytes(bytes, { folder: 'lain-folder' }).errors, []);
+});
+
+test('section 11.1: an email beside a file name is still refused, and only the last part counts', () => {
+  for (const [value, expected] of [['logo@2x.png dan halo@contoh.id', ['TEXT_EMAIL']], ['halo@contoh.png.id', ['TEXT_EMAIL']], ['halo@contoh.id.png', []], ['a@b.pngx', ['TEXT_EMAIL']]]) {
+    const p = ok(base());
+    p.items[CLICK].spec.lines[1] = value;
+    assert.deepEqual(codes(p, 'contoh'), expected, value);
+  }
+});
+
+test('section 11.1: ids are unique across left and right, and across steps and extra', () => {
+  const p = ok(base());
+  p.items[MATCH].spec.right[3].id = 'a';
+  assert.deepEqual(codes(p, 'contoh'), ['ID_DUPLICATE']);
+  const q = ok(base());
+  q.items[ORDER].spec.extra[0].id = 'body';
+  assert.deepEqual(codes(q, 'contoh'), ['ID_DUPLICATE']);
+});
+
+test('section 11.1: order-steps shuffle true or absent passes, and a group of every step passes beside an extra', () => {
+  const p = ok(base());
+  p.items[ORDER].spec.shuffle = true;
+  p.items[ORDER].spec.same = [p.items[ORDER].spec.steps.map((x) => x.id)];
+  assert.deepEqual(codes(p, 'contoh'), []);
+  p.items[ORDER].spec.extra = [];
+  assert.deepEqual(codes(p, 'contoh'), ['SPEC_SAME']);
+  const q = ok(base());
+  q.items[ORDER].spec.same = [['head', 'body'], ['doctype', 'html-open']];
+  assert.deepEqual(codes(q, 'contoh'), []);
+  q.items[ORDER].spec.same = [['body', 'head', 'html-close']];
+  assert.deepEqual(codes(q, 'contoh'), []);
+  q.items[ORDER].spec.same = [['html-open', 'html-close']];
+  assert.deepEqual(codes(q, 'contoh'), ['SPEC_SAME']);
+});
+
+test('section 11.1: click-the-line takes up to one fewer wrong line than lines', () => {
+  const p = ok(base());
+  const s = p.items[CLICK].spec;
+  s.lines = s.lines.slice(0, 3);
+  s.wrong = [{ line: 0 }, { line: 2 }];
+  s.decoys = [];
+  assert.deepEqual(codes(p, 'contoh'), []);
 });

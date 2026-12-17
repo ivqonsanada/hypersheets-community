@@ -16,25 +16,32 @@
 //   TOPIC           topic is not one of TOPICS
 //   ITEM_COUNT      items holds fewer than 3 or more than 30 entries
 //   ID_FORMAT       an item id or an id inside a spec fails ^[a-z0-9][a-z0-9-]{0,31}$
-//   ID_DUPLICATE    an id appears twice in its list (order-steps: across steps and extra)
+//   ID_DUPLICATE    an id appears twice in one spec, across all its id lists (steps with extra,
+//                   bins with items, left with right), or twice among the items
 //   TEXT_LENGTH     a text is too short or too long (title 40, description 200, brief 400, any other 300)
 //   TEXT_CHAR       any string holds a control, direction or line separator character;
 //                   or a title, description or brief holds < > ` or \
 //   TEXT_URL        any string holds "://" or "www."
-//   TEXT_EMAIL      any string holds an email address
+//   TEXT_EMAIL      any string holds an email address (one whose last part is a file
+//                   extension in EMAIL_NOT_EXTENSIONS is not one: logo@2x.png passes)
 //   TEXT_DIGITS     any string holds a run of 10 or more digits
 //   TEXT_INVITE     any string names a chat invite host (chat.whatsapp.com, wa.me, t.me, discord.gg, discord.com/invite)
 //   TEXT_WORD       an Indonesian string holds gak, nggak or pengin as a word
 //   SPEC_KIND       spec.kind is not one of the four kinds
 //   SPEC_LANGUAGE   spec.language is not one of LANGUAGES
 //   SPEC_LAYOUT     order-steps layout is not list or inline
-//   SPEC_COUNT      a list inside a spec has the wrong number of entries
+//   SPEC_COUNT      a list inside a spec has the wrong number of entries (click-the-line:
+//                   also as many wrong lines as lines)
 //   SPEC_RANGE      a number inside a spec is out of range (indent, sample, a line index)
 //   SPEC_REF        a reference names an id that is not there (same, bin, pairs)
-//   SPEC_SAME       an order-steps `same` group has fewer than 2 ids, or an id sits in two groups
+//   SPEC_SAME       an order-steps `same` group has fewer than 2 ids, an id sits in two groups,
+//                   its steps are not next to each other in `steps`, or one group holds every
+//                   step and there is no extra
+//   SPEC_SHUFFLE    order-steps sets shuffle to false (the steps would show already in order)
 //   SPEC_BIN_EMPTY  a sort-bins bin holds no item
 //   SPEC_PAIR       match-pairs: a left card without exactly one pair, or a right card used twice
-//   SPEC_LINE       click-the-line: a wrong line named twice, or a decoy on a wrong line
+//   SPEC_LINE       click-the-line: a wrong line named twice, a decoy on a wrong line, or a
+//                   decoy line named twice
 //
 // Text rules, written once here for the API and the app to mirror:
 // - Every string anywhere in the file is checked with TEXT_CONTROL, TEXT_URL,
@@ -44,6 +51,10 @@
 // - TEXT_WORD is checked on the `id` side of every { id, en } text, and on
 //   bare-string texts, which the Indonesian page shows as they are.
 // - Lengths count characters (code points), not UTF-16 units or bytes.
+// - Section 11.1 (2026-12-18) added the rules the app's validatePuzzle() holds,
+//   so the three checkers agree: ids across a spec's lists, shuffle false,
+//   same groups next to each other and not all-in-one, fewer wrong lines than
+//   lines, decoys once, and file names that look like email addresses.
 
 import { parseJsonBytes, JsonError } from './json-strict.mjs';
 import { LICENSE_ID, LOGIN_PATTERN, SLUG_MAX, SLUG_MIN, SLUG_PATTERN, TEXT_URL } from './theme.mjs';
@@ -105,7 +116,20 @@ export const RIGHT_EXTRA = 3;
 // < > ` \, which only title, description and brief refuse.
 export const TEXT_CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 export const TEXT_MARKUP = /[<>`\\]/;
-export const TEXT_EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/u;
+export const TEXT_EMAIL = /[\p{L}\p{N}._%+-]+@[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)+/gu;
+// A match whose last part is one of these (any letter case) is a file name, not an address.
+export const EMAIL_NOT_EXTENSIONS = Object.freeze(['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'ico', 'js', 'mjs', 'ts', 'css', 'html', 'json', 'md', 'txt', 'pdf', 'zip']);
+
+/** True when the string holds an email address: a TEXT_EMAIL match whose last part is not a file extension. */
+export function hasEmail(value) {
+  for (const [match] of value.matchAll(TEXT_EMAIL)) {
+    const last = match.slice(match.lastIndexOf('.') + 1).toLowerCase();
+    if (!EMAIL_NOT_EXTENSIONS.includes(last)) {
+      return true;
+    }
+  }
+  return false;
+}
 export const TEXT_DIGITS = /\p{Nd}{10,}/u;
 // A host counts only as a whole name: "t.me" is refused, "git.merge" is not.
 export const TEXT_INVITE = /(?<![\p{L}\p{N}_-])(?:chat\.whatsapp\.com|wa\.me|t\.me|discord\.gg|discord\.com\/invite)(?![\p{L}\p{N}_-])/iu;
@@ -118,7 +142,7 @@ export const PACK_ERROR_CODES = Object.freeze([
   'SLUG_FORMAT', 'SLUG_FOLDER', 'AUTHOR_LOGIN', 'LICENSE', 'TOPIC', 'ITEM_COUNT',
   'ID_FORMAT', 'ID_DUPLICATE',
   'TEXT_LENGTH', 'TEXT_CHAR', 'TEXT_URL', 'TEXT_EMAIL', 'TEXT_DIGITS', 'TEXT_INVITE', 'TEXT_WORD',
-  'SPEC_KIND', 'SPEC_LANGUAGE', 'SPEC_LAYOUT', 'SPEC_COUNT', 'SPEC_RANGE', 'SPEC_REF', 'SPEC_SAME', 'SPEC_BIN_EMPTY', 'SPEC_PAIR', 'SPEC_LINE',
+  'SPEC_KIND', 'SPEC_LANGUAGE', 'SPEC_LAYOUT', 'SPEC_COUNT', 'SPEC_RANGE', 'SPEC_REF', 'SPEC_SAME', 'SPEC_SHUFFLE', 'SPEC_BIN_EMPTY', 'SPEC_PAIR', 'SPEC_LINE',
 ]);
 
 // Values from the file are quoted and cut short in messages, so a newline or a
@@ -359,6 +383,9 @@ export function validatePack(pack, options = {}) {
   }
 
   function checkOrderSteps(spec, path) {
+    if (spec.shuffle === false) {
+      add('SPEC_SHUFFLE', `${path}.shuffle`, 'shuffle cannot be false in order-steps: the steps would show already in order');
+    }
     if (optional(spec, 'layout') && expectString(spec.layout, `${path}.layout`) && !LAYOUTS.includes(spec.layout)) {
       add('SPEC_LAYOUT', `${path}.layout`, `layout must be list or inline, found ${show(spec.layout)}`);
     }
@@ -397,6 +424,15 @@ export function validatePack(pack, options = {}) {
 
     if (optional(spec, 'same') && expectArray(spec.same, `${path}.same`)) {
       const grouped = new Set();
+      const position = new Map();
+      if (steps) {
+        steps.forEach((entry, i) => {
+          if (isObject(entry) && typeof entry.id === 'string' && !position.has(entry.id)) {
+            position.set(entry.id, i);
+          }
+        });
+      }
+      const hasExtra = Array.isArray(spec.extra) && spec.extra.length > 0;
       spec.same.forEach((group, g) => {
         const gp = `${path}.same[${g}]`;
         if (!expectArray(group, gp)) {
@@ -404,6 +440,16 @@ export function validatePack(pack, options = {}) {
         }
         if (group.length < 2) {
           add('SPEC_SAME', gp, `a same group must hold 2 or more step ids, found ${group.length}`);
+        }
+        const members = [...new Set(group.filter((id) => typeof id === 'string' && stepIds.has(id)))];
+        if (steps && members.length >= 2) {
+          const at = members.map((id) => position.get(id));
+          if (Math.max(...at) - Math.min(...at) + 1 !== members.length) {
+            add('SPEC_SAME', gp, 'the steps of a same group must sit next to each other in steps');
+          }
+          if (members.length === stepIds.size && !hasExtra) {
+            add('SPEC_SAME', gp, 'one same group holds every step and there is no extra, so any order would pass');
+          }
         }
         group.forEach((id, k) => {
           const p = `${gp}[${k}]`;
@@ -440,7 +486,7 @@ export function validatePack(pack, options = {}) {
     }
     const items = optional(spec, 'items') ? checkList(spec.items, `${path}.items`, LIMITS.items) : null;
     if (items) {
-      const itemIds = new Set();
+      const itemIds = new Set(binIds);
       checkEntries(items, `${path}.items`, ENTRY_KEYS.sortItem, (entry, p) => {
         if (optional(entry, 'id')) {
           checkId(entry.id, `${p}.id`, itemIds);
@@ -478,10 +524,14 @@ export function validatePack(pack, options = {}) {
   function checkMatchPairs(spec, path) {
     const leftIds = new Set();
     const rightIds = new Set();
+    const allIds = new Set();
     const cards = (list, listPath, seen) => {
       checkEntries(list, listPath, ENTRY_KEYS.card, (entry, p) => {
         if (optional(entry, 'id')) {
-          checkId(entry.id, `${p}.id`, seen);
+          const id = checkId(entry.id, `${p}.id`, allIds);
+          if (id !== undefined && ID_PATTERN.test(id)) {
+            seen.add(id);
+          }
         }
         if (optional(entry, 'text')) {
           checkText(entry.text, `${p}.text`);
@@ -554,6 +604,9 @@ export function validatePack(pack, options = {}) {
     const wrongLines = new Set();
     const wrong = optional(spec, 'wrong') ? checkList(spec.wrong, `${path}.wrong`, LIMITS.wrong) : null;
     if (wrong) {
+      if (lines && wrong.length >= lines.length) {
+        add('SPEC_COUNT', `${path}.wrong`, `wrong must name fewer lines than lines holds (${lines.length}), found ${wrong.length}`);
+      }
       checkEntries(wrong, `${path}.wrong`, ENTRY_KEYS.wrong, (entry, p) => {
         if (optional(entry, 'line') && inRange(entry.line, `${p}.line`)) {
           if (wrongLines.has(entry.line)) {
@@ -568,9 +621,15 @@ export function validatePack(pack, options = {}) {
     }
     const decoys = optional(spec, 'decoys') ? checkList(spec.decoys, `${path}.decoys`, LIMITS.decoys) : null;
     if (decoys) {
+      const decoyLines = new Set();
       checkEntries(decoys, `${path}.decoys`, ENTRY_KEYS.decoy, (entry, p) => {
-        if (optional(entry, 'line') && inRange(entry.line, `${p}.line`) && wrongLines.has(entry.line)) {
-          add('SPEC_LINE', `${p}.line`, `line ${entry.line} is a wrong line, so it cannot be a decoy`);
+        if (optional(entry, 'line') && inRange(entry.line, `${p}.line`)) {
+          if (wrongLines.has(entry.line)) {
+            add('SPEC_LINE', `${p}.line`, `line ${entry.line} is a wrong line, so it cannot be a decoy`);
+          } else if (decoyLines.has(entry.line)) {
+            add('SPEC_LINE', `${p}.line`, `line ${entry.line} is named as a decoy twice`);
+          }
+          decoyLines.add(entry.line);
         }
         if (optional(entry, 'why')) {
           checkText(entry.why, `${p}.why`);
@@ -593,7 +652,7 @@ export function validatePack(pack, options = {}) {
       if (TEXT_URL.test(value)) {
         add('TEXT_URL', path, `${path} must not hold a link ("://" or "www.")`);
       }
-      if (TEXT_EMAIL.test(value)) {
+      if (hasEmail(value)) {
         add('TEXT_EMAIL', path, `${path} must not hold an email address`);
       }
       if (TEXT_DIGITS.test(value)) {

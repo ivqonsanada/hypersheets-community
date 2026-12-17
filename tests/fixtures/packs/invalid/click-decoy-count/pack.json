@@ -231,6 +231,9 @@
           "  <li>Beras</li>",
           "  <li>Telur<li>",
           "  <li>Gula</li>",
+          "  <li>Kopi</li>",
+          "  <li>Teh</li>",
+          "  <li>Garam</li>",
           "</ul>"
         ],
         "wrong": [
@@ -272,14 +275,14 @@
             }
           },
           {
-            "line": 0,
+            "line": 5,
             "why": {
               "id": "Benar.",
               "en": "Right."
             }
           },
           {
-            "line": 1,
+            "line": 6,
             "why": {
               "id": "Benar.",
               "en": "Right."
