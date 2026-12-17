@@ -4,10 +4,11 @@
 //   node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--author <login>]
 //     Pull request check. Lists the paths changed since the merge base and
 //     refuses the PR when it touches more than one folder across themes/ and
-//     packs/ together, or anything outside themes/, packs/, examples/ and the
-//     docs. Repository files (tools/, schemas/, .github/, tests/, the licence
-//     notices and the root config) may be changed only by the code owner: a
-//     loud notice says so. Validates each changed theme or pack from the head
+//     packs/ together, or anything outside themes/, packs/ and the repository
+//     files. Repository files (tools/, schemas/, .github/ with the PR template,
+//     tests/, examples/, every Markdown file at the root such as README,
+//     CONTRIBUTING and SECURITY, the licence notices and the root config) may
+//     be changed only by the code owner: a loud notice says so. Validates each changed theme or pack from the head
 //     commit (never from the working tree) and prints its kind, slug and hash.
 //     Lists the owner-look matches (social hosts, @handles, words such as dm or
 //     wa) for the owner to read; that list is advisory and never refuses.
@@ -45,17 +46,18 @@ const KINDS = {
   theme: { dir: 'themes', file: 'theme.json', check: (bytes, folder) => { const r = validateThemeBytes(bytes, { folder }); return { value: r.theme, errors: r.errors }; } },
   pack: { dir: 'packs', file: 'pack.json', check: (bytes, folder) => { const r = validatePackBytes(bytes, { folder }); return { value: r.pack, errors: r.errors }; } },
 };
-const DOCS = new Set(['README.md', 'CONTRIBUTING.md', 'SECURITY.md']);
 const OWNER_FILES = new Set([
   'package.json', 'LICENSE', '.gitignore', '.gitattributes',
   'themes/LICENSE.md', 'themes/.gitkeep', 'packs/LICENSE.md', 'packs/.gitkeep',
 ]);
-const OWNER_DIRS = ['tools/', 'schemas/', '.github/', 'tests/'];
+const OWNER_DIRS = ['tools/', 'schemas/', '.github/', 'tests/', 'examples/'];
+/** Doc files at the root (README.md, CONTRIBUTING.md, SECURITY.md and any other): owner-only, like schemas/. */
+const ROOT_DOC = /^[^/]+\.md$/i;
 const CODEOWNERS = '.github/CODEOWNERS';
 
 /** Sort one changed path into a bucket. */
 export function classify(path) {
-  if (OWNER_FILES.has(path) || OWNER_DIRS.some((d) => path.startsWith(d))) {
+  if (OWNER_FILES.has(path) || OWNER_DIRS.some((d) => path.startsWith(d)) || ROOT_DOC.test(path)) {
     return { kind: 'owner' };
   }
   for (const [kind, { dir, file }] of Object.entries(KINDS)) {
@@ -63,9 +65,6 @@ export function classify(path) {
     if (m) {
       return { kind: m[2] === file ? kind : `${kind}-extra`, folder: m[1] };
     }
-  }
-  if (DOCS.has(path) || path.startsWith('examples/')) {
-    return { kind: 'community' };
   }
   return { kind: 'outside' };
 }
@@ -255,7 +254,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       refuse(`this PR touches ${folders.size} folders across themes/ and packs/ (${[...folders.keys()].map(q).join(', ')}); a PR may change one folder only`);
     }
     for (const p of buckets.outside) {
-      refuse(`${q(p)} is outside themes/, packs/, examples/ and the docs files`);
+      refuse(`${q(p)} is outside themes/ and packs/, and is not a repository file`);
     }
     if (buckets.owner.length > 0) {
       const bar = '!'.repeat(72);

@@ -60,15 +60,18 @@ test('paths are sorted into the right buckets', () => {
   assert.equal(classify('packs/LICENSE.md').kind, 'owner');
   assert.equal(classify('packs/.gitkeep').kind, 'owner');
   assert.equal(classify('schemas/pack.schema.json').kind, 'owner');
-  assert.equal(classify('examples/packs/git-dasar/pack.json').kind, 'community');
+  assert.equal(classify('examples/packs/git-dasar/pack.json').kind, 'owner');
   assert.equal(classify('packs/README.md').kind, 'outside');
   assert.equal(classify('pack.json').kind, 'outside');
   assert.equal(classify('themes/LICENSE.md').kind, 'owner');
   assert.equal(classify('tools/ci.mjs').kind, 'owner');
   assert.equal(classify('.github/workflows/check.yml').kind, 'owner');
   assert.equal(classify('schemas/theme.schema.json').kind, 'owner');
-  assert.equal(classify('examples/teh-hijau/theme.json').kind, 'community');
-  assert.equal(classify('CONTRIBUTING.md').kind, 'community');
+  assert.equal(classify('examples/teh-hijau/theme.json').kind, 'owner');
+  for (const doc of ['CONTRIBUTING.md', 'README.md', 'SECURITY.md', 'OWNER-SETUP.md', 'notes.MD', '.github/PULL_REQUEST_TEMPLATE.md']) {
+    assert.equal(classify(doc).kind, 'owner', doc);
+  }
+  assert.equal(classify('docs/guide.md').kind, 'outside');
   assert.equal(classify('mods/x/index.js').kind, 'outside');
   assert.equal(classify('theme.json').kind, 'outside');
 });
@@ -100,7 +103,7 @@ test('a PR touching two theme folders is refused', () => {
   }
 });
 
-test('a PR touching a path outside themes/, examples/ and the docs is refused', () => {
+test('a PR touching a path outside themes/, packs/ and the repository files is refused', () => {
   const r = repo();
   try {
     r.write('mods/x/index.js', 'alert(1)\n');
@@ -137,7 +140,7 @@ test('a change to repository files passes with a loud owner notice', () => {
     assert.equal(res.code, 0, res.err);
     assert.match(res.out, /OWNER REVIEW NEEDED/);
     assert.match(res.out, /"tools\/ci.mjs"/);
-    assert.doesNotMatch(res.out, /"examples\/x\/theme.json"\n!!!/);
+    assert.match(res.out, /!!! +"examples\/x\/theme.json"/);
   } finally {
     r.done();
   }
@@ -290,7 +293,7 @@ test('an invalid pack fails with its error codes, read from the commit', () => {
     assert.equal(res.code, 1);
     assert.match(res.err, /invalid +pack +"packs\/lain\/pack.json"/);
     assert.match(res.err, /SLUG_FOLDER/);
-    assert.match(res.err, /"packs\/README.md" is outside themes\/, packs\/, examples\/ and the docs files/);
+    assert.match(res.err, /"packs\/README.md" is outside themes\/ and packs\/, and is not a repository file/);
   } finally {
     r.done();
   }
@@ -664,6 +667,26 @@ test('the step summary escapes Markdown in folder names', () => {
   } finally {
     r.done();
     rmSync(dirname(summary), { recursive: true, force: true });
+  }
+});
+
+test('examples, the docs and the PR template are owner-only, with the loud notice', () => {
+  const r = repo();
+  try {
+    r.write('examples/teh-hijau/theme.json', '{}\n');
+    r.write('README.md', '# changed\n');
+    r.write('CONTRIBUTING.md', 'changed\n');
+    r.write('SECURITY.md', 'changed\n');
+    r.write('.github/PULL_REQUEST_TEMPLATE.md', 'changed\n');
+    r.commit('change the docs');
+    const res = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /OWNER REVIEW NEEDED/);
+    for (const p of ['examples/teh-hijau/theme.json', 'README.md', 'CONTRIBUTING.md', 'SECURITY.md', '.github/PULL_REQUEST_TEMPLATE.md']) {
+      assert.match(res.out, new RegExp(`!!! +"${p.replace(/[./]/g, '\\$&')}"`), p);
+    }
+  } finally {
+    r.done();
   }
 });
 
