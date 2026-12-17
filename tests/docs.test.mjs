@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CONTRAST_RULES } from '../tools/lib/contrast.mjs';
 import { TOKEN_KEYS } from '../tools/lib/theme.mjs';
+import { KINDS, LANGUAGES, PACK_ERROR_CODES, TOPICS } from '../tools/lib/pack.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
@@ -11,7 +12,8 @@ test('the docs hold no em or en dashes, and the Indonesian follows the house wor
   for (const file of docs) {
     const text = read(file);
     assert.doesNotMatch(text, /[\u2013\u2014]/, file);
-    assert.doesNotMatch(text, /\b(gak|nggak|pengin)\b/i, file);
+    // a word named in a code span is a mention (the pack rules list them), not a use
+    assert.doesNotMatch(text.replace(/`[^`\n]+`/g, ''), /\b(gak|nggak|pengin)\b/i, file);
   }
 });
 
@@ -30,4 +32,31 @@ test('the legal code link is the official one', () => {
   for (const file of ['themes/LICENSE.md', 'packs/LICENSE.md']) {
     assert.ok(read(file).includes('https://creativecommons.org/licenses/by/4.0/legalcode'), file);
   }
+});
+
+test('CONTRIBUTING lists every pack error code, kind, topic and language', () => {
+  const text = read('CONTRIBUTING.md');
+  for (const value of [...PACK_ERROR_CODES, ...KINDS, ...TOPICS, ...LANGUAGES]) {
+    assert.ok(text.includes(`\`${value}\``), value);
+  }
+});
+
+test('the README says what a pack is, in both languages, and that it gives no XP', () => {
+  const text = read('README.md');
+  assert.match(text, /### Paket latihan/);
+  assert.match(text, /### Practice packs/);
+  assert.match(text, /enggak memberi XP/);
+  assert.match(text, /gives no XP/);
+});
+
+test('the tiny pack examples in CONTRIBUTING are valid specs', async () => {
+  const { validatePack } = await import('../tools/lib/pack.mjs');
+  const blocks = [...read('CONTRIBUTING.md').matchAll(/```json\n(\{ "kind"[\s\S]*?)```/g)].map((m) => JSON.parse(m[1]));
+  assert.deepEqual(blocks.map((b) => b.kind), [...KINDS]);
+  const pack = {
+    schema: 1, slug: 'contoh', title: { id: 'Contoh', en: 'Sample' }, description: { id: 'Contoh.', en: 'Sample.' },
+    author: { github: 'ivqonsanada' }, license: 'CC-BY-4.0', topic: 'git',
+    items: blocks.map((spec, i) => ({ id: `soal-${i}`, brief: { id: 'Kerjakan.', en: 'Do it.' }, spec })),
+  };
+  assert.deepEqual(validatePack(pack, { folder: 'contoh' }), []);
 });

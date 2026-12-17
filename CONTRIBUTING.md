@@ -1,4 +1,4 @@
-# Contributing a theme
+# Contributing a theme or a pack
 
 [Bahasa Indonesia](#bahasa-indonesia) · [English](#english)
 
@@ -6,8 +6,8 @@
 
 ### Sebelum mulai
 
-- Kamu harus berusia 18 tahun atau lebih untuk menerbitkan tema.
-- `author.github` di temamu harus login GitHub milikmu sendiri, akun yang sama dengan yang membuka PR.
+- Kamu harus berusia 18 tahun atau lebih untuk menerbitkan tema atau paket.
+- `author.github` di tema atau paketmu harus login GitHub milikmu sendiri, akun yang sama dengan yang membuka PR.
 - Setiap PR dibaca oleh pemilik Hyper Sheets sebelum apa pun dirilis.
 
 ### Langkah
@@ -89,11 +89,118 @@ Tema yang gagal ditolak, bukan sekadar diberi peringatan.
 
 ### Kode galat
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. Di CI ada juga `NOT_A_FILE` (yang di-commit bukan berkas biasa, misalnya symlink).
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. Di CI ada juga `NOT_A_FILE` (yang di-commit bukan berkas biasa, misalnya symlink), dan `tools/validate.mjs` menambahkan `FILE_NAME` (berkasnya bukan `theme.json` atau `pack.json`).
 
 ### Hash isi
 
 Hash tema adalah `sha256` (hex huruf kecil) dari JSON kanonis seluruh berkas: kunci diurutkan menurut code point di setiap tingkat, tanpa spasi, UTF-8, tanpa escape untuk `/` dan karakter non-ASCII. CI mencetaknya, dan Hyper Sheets menyimpannya bersama versi yang terbit. Cek sendiri dengan `node tools/hash.mjs themes/nama-temamu/theme.json`.
+
+### Paket latihan (skema 1)
+
+Paket berisi 3 sampai 30 soal latihan. Aplikasi menilai setiap soal di browser dengan mesin soalnya sendiri, hanya dari isi `spec`. Tidak ada kode dari paket yang dijalankan, tidak ada yang ditulis ke akun pelajar, dan paket enggak memberi XP, koin, atau lencana. Kemajuan pelajar (soal mana yang sudah selesai) disimpan di perangkatnya sendiri.
+
+Langkahnya sama dengan tema, dengan folder dan contoh paket:
+
+```sh
+mkdir -p packs/nama-paketmu
+cp examples/packs/git-dasar/pack.json packs/nama-paketmu/pack.json
+node tools/validate.mjs packs/nama-paketmu/pack.json
+```
+
+PR-mu hanya mengubah satu folder di `packs/`, dan folder itu hanya berisi `pack.json`.
+
+```json
+{
+  "schema": 1,
+  "slug": "git-dasar",
+  "title": { "id": "Langkah Pertama dengan Git", "en": "First Steps with Git" },
+  "description": { "id": "...", "en": "..." },
+  "author": { "github": "login-kamu" },
+  "license": "CC-BY-4.0",
+  "topic": "git",
+  "items": [
+    { "id": "commit-pertama", "brief": { "id": "...", "en": "..." }, "spec": { "kind": "order-steps", "...": "..." } }
+  ]
+}
+```
+
+- Hanya kunci di atas, di tingkat mana pun, dan semuanya wajib, termasuk `description`. Di dalam `spec` hanya kunci yang tercantum untuk jenisnya.
+- `slug`, `author.github`, dan `license`: sama seperti tema.
+- `title.id` dan `title.en`: 1 sampai 40 karakter. `description.id` dan `description.en`: 1 sampai 200. `brief.id` dan `brief.en` (tugas untuk tiap soal): 1 sampai 400.
+- `topic`: salah satu dari `html`, `css`, `javascript`, `python`, `sql`, `git`, `terminal`, `umum`.
+- `items`: 3 sampai 30 soal, masing-masing `id`, `brief`, dan `spec`. `id` soal dan setiap `id` di dalam `spec`: huruf kecil, angka, dan tanda hubung, diawali huruf atau angka, paling panjang 32 karakter (`^[a-z0-9][a-z0-9-]{0,31}$`), dan enggak boleh kembar dalam daftarnya.
+- Berkas paling besar 64 KiB. Satu kunci enggak boleh muncul dua kali dalam satu objek, dan angka ditulis sebagai bilangan bulat.
+- Teks untuk pelajar ditulis `{ "id": "...", "en": "..." }`, atau satu string untuk kode, angka, dan nama yang sama di kedua bahasa. Panjangnya 1 sampai 300 karakter, kecuali judul, deskripsi, dan brief.
+- `language` (hanya di `order-steps` dan `click-the-line`): salah satu dari `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
+
+Ditolak di string mana pun dalam paket: karakter kontrol, karakter arah teks, dan pemisah baris; `://` dan `www.`; alamat email; deretan 10 angka atau lebih; dan alamat undangan grup chat (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), dengan huruf besar maupun kecil. Judul, deskripsi, dan brief juga enggak boleh berisi `<`, `>`, `` ` ``, atau `\`. Kolom kode boleh berisi karakter itu, karena aplikasi menampilkannya sebagai teks.
+
+Teks berbahasa Indonesia ditulis dengan kata pelajar Hyper Sheets: "enggak" dan "ingin". Kata `gak`, `nggak`, dan `pengin` ditolak sebagai kata utuh, dengan huruf besar maupun kecil.
+
+#### Empat jenis soal
+
+Setiap `spec` boleh punya `intro` (teks) dan `shuffle` (`true` atau `false`). Contoh kecil untuk tiap jenis:
+
+`order-steps`, menyusun urutan. `extra` berisi langkah yang enggak termasuk:
+
+```json
+{ "kind": "order-steps", "language": "bash",
+  "steps": [
+    { "id": "init", "text": "git init" },
+    { "id": "add", "text": "git add halo.txt" },
+    { "id": "commit", "text": "git commit -m \"Pertama\"" }
+  ],
+  "extra": [{ "id": "push", "text": "git push", "why": { "id": "Belum ada remote.", "en": "There is no remote yet." } }] }
+```
+
+`sort-bins`, memilah ke wadah:
+
+```json
+{ "kind": "sort-bins",
+  "bins": [{ "id": "lihat", "label": { "id": "Cuma menampilkan", "en": "Only shows" } }, { "id": "ubah", "label": { "id": "Mengubah", "en": "Changes" } }],
+  "items": [
+    { "id": "status", "text": "git status", "bin": "lihat" },
+    { "id": "log", "text": "git log", "bin": "lihat" },
+    { "id": "add", "text": "git add .", "bin": "ubah" },
+    { "id": "init", "text": "git init", "bin": "ubah" }
+  ] }
+```
+
+`match-pairs`, memasangkan. Kartu kanan yang enggak dipasangkan jadi pengecoh:
+
+```json
+{ "kind": "match-pairs",
+  "left": [{ "id": "commit", "text": "Commit" }, { "id": "branch", "text": "Branch" }],
+  "right": [
+    { "id": "simpan", "text": { "id": "Satu titik simpan di riwayat", "en": "One save point in the history" } },
+    { "id": "jalur", "text": { "id": "Jalur kerja terpisah", "en": "A separate line of work" } },
+    { "id": "abaikan", "text": { "id": "Daftar berkas yang diabaikan Git", "en": "A list of files Git ignores" } }
+  ],
+  "pairs": [{ "left": "commit", "right": "simpan" }, { "left": "branch", "right": "jalur" }] }
+```
+
+`click-the-line`, mengetuk baris yang salah. `line` dihitung dari 0:
+
+```json
+{ "kind": "click-the-line", "language": "bash",
+  "lines": ["git add halo.txt", "git commit \"Perbaiki salam\"", "git log"],
+  "wrong": [{ "line": 1, "why": { "id": "Pesan commit perlu -m.", "en": "A commit message needs -m." } }] }
+```
+
+| Jenis | Kunci | Aturan |
+| --- | --- | --- |
+| `order-steps` | `steps`, boleh juga `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 sampai 10, masing-masing `{id, text, why?, indent?}` dengan `indent` 0 sampai 8; `extra` 0 sampai 5 dengan bentuk yang sama; `id` enggak boleh kembar di `steps` dan `extra`; `same`: grup berisi 2 `id` langkah atau lebih yang urutannya bebas, satu `id` paling banyak di satu grup |
+| `sort-bins` | `bins`, `items`, boleh juga `sample` | `bins` 2 sampai 5, masing-masing `{id, label, hint?}`; `items` 4 sampai 24, masing-masing `{id, text, bin, why?}` dengan `bin` salah satu wadah; setiap wadah berisi paling sedikit satu soal; `sample` bilangan bulat dari jumlah wadah sampai jumlah item |
+| `match-pairs` | `left`, `right`, `pairs` | `left` 2 sampai 8; `right` dari jumlah `left` sampai jumlah `left` + 3, masing-masing `{id, text}`; `pairs` satu untuk setiap kartu kiri, masing-masing `{left, right, why?}`, dan satu kartu kanan enggak dipakai dua kali |
+| `click-the-line` | `lines`, `wrong`, boleh juga `language`, `decoys`, `tell_count` | `lines` 3 sampai 40; `wrong` 1 sampai 5, masing-masing `{line, why?}` dengan `line` di dalam `lines` dan enggak kembar; `decoys` 0 sampai 5, masing-masing `{line, why}`, baris benar yang terlihat salah, bukan baris di `wrong`; tanpa `fix` dan `wrong_count` |
+
+Jenis lain belum diterima di skema 1.
+
+#### Kode galat paket
+
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Artinya ditulis di awal `tools/lib/pack.mjs`.
+
+Hash paket dihitung dengan cara yang sama seperti hash tema.
 
 ### DCO
 
@@ -101,24 +208,24 @@ Setiap commit wajib punya baris `Signed-off-by: Nama <email>` yang sama dengan n
 
 ### Lisensi
 
-Dengan membuka PR, kamu melisensikan temamu dengan CC BY 4.0 (lihat [themes/LICENSE.md](themes/LICENSE.md)). Alat dan skema di repositori ini memakai MIT.
+Dengan membuka PR, kamu melisensikan tema atau paketmu dengan CC BY 4.0 (lihat [themes/LICENSE.md](themes/LICENSE.md) dan [packs/LICENSE.md](packs/LICENSE.md)). Alat dan skema di repositori ini memakai MIT.
 
 ### Yang enggak diterima
 
-- PR yang mengubah lebih dari satu folder tema, atau berkas di luar `themes/`, `examples/`, dan dokumen.
-- Berkas lain di folder tema selain `theme.json` (gambar belum didukung di skema 1).
-- Perubahan pada `tools/`, `schemas/`, `.github/`, dan `tests/`: hanya pemilik repositori yang mengubahnya. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
+- PR yang mengubah lebih dari satu folder di `themes/` dan `packs/` (satu tema dan satu paket juga dihitung dua), atau berkas di luar `themes/`, `packs/`, `examples/`, dan dokumen.
+- Berkas lain di folder tema selain `theme.json`, atau di folder paket selain `pack.json` (gambar belum didukung di skema 1).
+- Perubahan pada `tools/`, `schemas/`, `.github/`, `tests/`, `themes/LICENSE.md`, dan `packs/LICENSE.md`: hanya pemilik repositori yang mengubahnya. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
 
 ### Review dan penarikan
 
-Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets menerbitkan tema dari sisinya sendiri. Tema yang sudah terbit bisa ditarik, misalnya karena laporan dari pengguna. Menghapus folder tema dari repositori enggak menarik tema yang sudah terbit.
+Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets menerbitkan tema dan paket dari sisinya sendiri. Yang sudah terbit bisa ditarik, misalnya karena laporan dari pengguna. Menghapus foldernya dari repositori enggak menarik yang sudah terbit.
 
 ## English
 
 ### Before you start
 
-- You must be 18 or over to publish a theme.
-- `author.github` in your theme must be your own GitHub login, the same account that opens the PR.
+- You must be 18 or over to publish a theme or a pack.
+- `author.github` in your theme or pack must be your own GitHub login, the same account that opens the PR.
 - The Hyper Sheets owner reviews every PR before anything ships.
 
 ### Steps
@@ -187,11 +294,49 @@ A theme that fails is refused, not warned.
 
 ### Error codes
 
-`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. CI adds `NOT_A_FILE` (what was committed is not a plain file, a symlink for example).
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `AUTHOR_LOGIN`, `LICENSE`, `COLOR_FORMAT`, `CONTRAST`. CI adds `NOT_A_FILE` (what was committed is not a plain file, a symlink for example), and `tools/validate.mjs` adds `FILE_NAME` (the file is not named `theme.json` or `pack.json`).
 
 ### Content hash
 
 A theme's hash is the `sha256` (lowercase hex) of the canonical JSON of the whole file: keys sorted by code point at every level, no whitespace, UTF-8, `/` and non-ASCII characters not escaped. CI prints it, and Hyper Sheets stores it with the published version. Check it yourself with `node tools/hash.mjs themes/your-theme/theme.json`.
+
+### Practice packs (schema 1)
+
+A pack holds 3 to 30 practice puzzles. The app grades each puzzle in the browser with its own puzzle engine, from the `spec` alone. No code from a pack runs, nothing is written to the learner's account, and a pack gives no XP, coins or badges. The learner's progress (which puzzles they solved) is kept on their own device.
+
+The steps are the same as for a theme, with the pack folder and sample: copy `examples/packs/git-dasar/pack.json` to `packs/your-pack/pack.json`, then run `node tools/validate.mjs packs/your-pack/pack.json`. Your PR changes one folder in `packs/` only, and that folder holds only `pack.json`.
+
+- Only the keys shown in the Indonesian section above, at any level, and all of them are required, `description` included. Inside `spec`, only the keys listed for its kind.
+- `slug`, `author.github` and `license`: as for themes.
+- `title.id` and `title.en`: 1 to 40 characters. `description.id` and `description.en`: 1 to 200. `brief.id` and `brief.en` (the task for each puzzle): 1 to 400.
+- `topic`: one of `html`, `css`, `javascript`, `python`, `sql`, `git`, `terminal`, `umum`.
+- `items`: 3 to 30 puzzles, each with `id`, `brief` and `spec`. A puzzle `id` and every `id` inside a `spec`: lowercase letters, digits and hyphens, starting with a letter or digit, at most 32 characters (`^[a-z0-9][a-z0-9-]{0,31}$`), and unique in its list.
+- At most 64 KiB per file. A key may not appear twice in one object, and numbers are written as integers.
+- Learner-facing text is `{ "id": "...", "en": "..." }`, or one string for code, numbers and names that read the same in both languages. It is 1 to 300 characters, except titles, descriptions and briefs.
+- `language` (in `order-steps` and `click-the-line` only): one of `html`, `css`, `javascript`, `python`, `sql`, `bash`, `json`.
+
+Refused in any string of a pack: control, text-direction and line separator characters; `://` and `www.`; email addresses; runs of 10 or more digits; and chat group invite hosts (`chat.whatsapp.com`, `wa.me`, `t.me`, `discord.gg`, `discord.com/invite`), in any letter case. Titles, descriptions and briefs also may not hold `<`, `>`, `` ` `` or `\`. Code fields may hold them, since the app shows them as text.
+
+Indonesian text uses the Hyper Sheets learner words "enggak" and "ingin". The words `gak`, `nggak` and `pengin` are refused as whole words, in any letter case.
+
+#### The four kinds
+
+Every `spec` may have `intro` (a text) and `shuffle` (`true` or `false`). The Indonesian section above has a tiny example of each kind.
+
+| Kind | Keys | Rules |
+| --- | --- | --- |
+| `order-steps` | `steps`, and optionally `layout` (`list`, `inline`), `language`, `same`, `extra` | `steps` 3 to 10, each `{id, text, why?, indent?}` with `indent` 0 to 8; `extra` (steps that do not belong) 0 to 5 of the same shape; ids unique across `steps` and `extra`; `same`: groups of 2 or more step ids whose order does not matter, each id in one group at most |
+| `sort-bins` | `bins`, `items`, and optionally `sample` | `bins` 2 to 5, each `{id, label, hint?}`; `items` 4 to 24, each `{id, text, bin, why?}` with `bin` an existing bin; every bin holds at least one item; `sample` an integer from the number of bins to the number of items |
+| `match-pairs` | `left`, `right`, `pairs` | `left` 2 to 8; `right` from `left`'s count to `left`'s count + 3, each `{id, text}`; `pairs` one per left card, each `{left, right, why?}`, no right card used twice; unpaired right cards are decoys |
+| `click-the-line` | `lines`, `wrong`, and optionally `language`, `decoys`, `tell_count` | `lines` 3 to 40; `wrong` 1 to 5, each `{line, why?}` with `line` a 0-based index into `lines`, no index twice; `decoys` 0 to 5, each `{line, why}`, a right line that looks wrong, never a wrong line; no `fix`, no `wrong_count` |
+
+Other kinds are not accepted in schema 1.
+
+#### Pack error codes
+
+`FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TOPIC`, `ITEM_COUNT`, `ID_FORMAT`, `ID_DUPLICATE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `SPEC_KIND`, `SPEC_LANGUAGE`, `SPEC_LAYOUT`, `SPEC_COUNT`, `SPEC_RANGE`, `SPEC_REF`, `SPEC_SAME`, `SPEC_BIN_EMPTY`, `SPEC_PAIR`, `SPEC_LINE`. Their meanings are written at the top of `tools/lib/pack.mjs`.
+
+A pack's hash is computed the same way as a theme's.
 
 ### DCO
 
@@ -199,14 +344,14 @@ Every commit needs a `Signed-off-by: Name <email>` line that matches the commit'
 
 ### Licence
 
-By opening a PR you license your theme under CC BY 4.0 (see [themes/LICENSE.md](themes/LICENSE.md)). The tools and schemas in this repository are under MIT.
+By opening a PR you license your theme or pack under CC BY 4.0 (see [themes/LICENSE.md](themes/LICENSE.md) and [packs/LICENSE.md](packs/LICENSE.md)). The tools and schemas in this repository are under MIT.
 
 ### Not accepted
 
-- A PR that changes more than one theme folder, or files outside `themes/`, `examples/` and the docs.
-- Any file in a theme folder other than `theme.json` (images are not supported in schema 1).
-- Changes to `tools/`, `schemas/`, `.github/` and `tests/`: only the repository owner changes those. To suggest a change there, open an issue first.
+- A PR that changes more than one folder across `themes/` and `packs/` (one theme plus one pack counts as two), or files outside `themes/`, `packs/`, `examples/` and the docs.
+- Any file in a theme folder other than `theme.json`, or in a pack folder other than `pack.json` (images are not supported in schema 1).
+- Changes to `tools/`, `schemas/`, `.github/`, `tests/`, `themes/LICENSE.md` and `packs/LICENSE.md`: only the repository owner changes those. To suggest a change there, open an issue first.
 
 ### Review and withdrawal
 
-The Hyper Sheets owner reviews every PR. A merge is not a release: Hyper Sheets publishes themes from its own side. A published theme can be withdrawn, for example after a user report. Deleting a theme folder from this repository does not withdraw a published theme.
+The Hyper Sheets owner reviews every PR. A merge is not a release: Hyper Sheets publishes themes and packs from its own side. Anything published can be withdrawn, for example after a user report. Deleting its folder from this repository does not withdraw it.
