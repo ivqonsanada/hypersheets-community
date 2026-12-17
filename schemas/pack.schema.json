@@ -1,0 +1,585 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hyper Sheets practice pack, schema 1",
+  "description": "A content pack: 3 to 30 practice puzzles in four kinds, graded by the app from the spec alone. This file helps editors; tools/validate.mjs is the full check. It adds: the slug equals the folder name; ids unique in their list (order-steps: across steps and extra); same names step ids, each in one group at most; every item's bin exists and every bin holds an item; sample from the number of bins to the number of items; right holds from left's count to left's count + 3; one pair per left card, no right card twice; line indexes inside lines, no wrong line twice, no decoy on a wrong line; links, emails and invite hosts in any letter case and script; gak, nggak and pengin refused as words in Indonesian strings; duplicate keys; files of at most 64 KiB.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "slug",
+    "title",
+    "description",
+    "author",
+    "license",
+    "topic",
+    "items"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 40,
+      "description": "Lowercase letters and digits joined by single hyphens, 3 to 40 characters, equal to the folder name."
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "The pack name in Indonesian, 1 to 40 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "The pack name in English, 1 to 40 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        }
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "What the pack practises in Indonesian, 1 to 200 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "What the pack practises in English, 1 to 200 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "github"
+      ],
+      "properties": {
+        "github": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+          "description": "Your own GitHub login."
+        }
+      }
+    },
+    "license": {
+      "const": "CC-BY-4.0"
+    },
+    "topic": {
+      "enum": [
+        "html",
+        "css",
+        "javascript",
+        "python",
+        "sql",
+        "git",
+        "terminal",
+        "umum"
+      ]
+    },
+    "items": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 30,
+      "items": {
+        "$ref": "#/$defs/item"
+      }
+    }
+  },
+  "$defs": {
+    "string": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*$",
+      "not": {
+        "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+      },
+      "description": "1 to 300 characters. No control or direction characters, no link, email address, run of 10 or more digits or chat invite host. Code may hold < > ` \\."
+    },
+    "text": {
+      "description": "Learner-facing text: { \"id\": \"...\", \"en\": \"...\" }, or one string for code, numbers and names that read the same in both.",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "en"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/string"
+            },
+            "en": {
+              "$ref": "#/$defs/string"
+            }
+          }
+        }
+      ]
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,31}$",
+      "description": "Lowercase letters, digits and hyphens, starting with a letter or digit, at most 32 characters."
+    },
+    "language": {
+      "enum": [
+        "html",
+        "css",
+        "javascript",
+        "python",
+        "sql",
+        "bash",
+        "json"
+      ]
+    },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "The task for this puzzle in Indonesian, 1 to 400 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069<>`\\\\]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\.|[0-9]{10,}|[A-Za-z0-9._%+-]@[A-Za-z0-9-]+\\.[A-Za-z0-9-]|(?:^|[^A-Za-z0-9_-])(?:chat\\.whatsapp\\.com|wa\\.me|t\\.me|discord\\.gg|discord\\.com/invite)(?![A-Za-z0-9_-])"
+          },
+          "description": "The task for this puzzle in English, 1 to 400 characters. No control or direction characters, no < > ` \\, no link, email address, run of 10 or more digits or chat invite host."
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "brief",
+        "spec"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "brief": {
+          "$ref": "#/$defs/brief"
+        },
+        "spec": {
+          "$ref": "#/$defs/spec"
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "oneOf": [
+        {
+          "$ref": "#/$defs/order-steps"
+        },
+        {
+          "$ref": "#/$defs/sort-bins"
+        },
+        {
+          "$ref": "#/$defs/match-pairs"
+        },
+        {
+          "$ref": "#/$defs/click-the-line"
+        }
+      ]
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        },
+        "indent": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "bin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "hint": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "sortItem": {
+      "type": "object",
+      "description": "bin is the id of a bin in this spec.",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "bin"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        },
+        "bin": {
+          "$ref": "#/$defs/id"
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/id"
+        },
+        "right": {
+          "$ref": "#/$defs/id"
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "wrong": {
+      "type": "object",
+      "description": "line is a 0-based index into lines.",
+      "additionalProperties": false,
+      "required": [
+        "line"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 39
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "decoy": {
+      "type": "object",
+      "description": "A right line that looks wrong; line is a 0-based index into lines, never a wrong line.",
+      "additionalProperties": false,
+      "required": [
+        "line",
+        "why"
+      ],
+      "properties": {
+        "line": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 39
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "order-steps": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "steps"
+      ],
+      "properties": {
+        "kind": {
+          "const": "order-steps"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "description": "In the right order."
+        },
+        "intro": {
+          "$ref": "#/$defs/text"
+        },
+        "shuffle": {
+          "type": "boolean"
+        },
+        "layout": {
+          "enum": [
+            "list",
+            "inline"
+          ]
+        },
+        "language": {
+          "$ref": "#/$defs/language"
+        },
+        "same": {
+          "type": "array",
+          "description": "Groups of step ids whose order among themselves does not matter; they must still be next to each other.",
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        "extra": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/step"
+          },
+          "description": "Steps that do not belong."
+        }
+      }
+    },
+    "sort-bins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "bins",
+        "items"
+      ],
+      "properties": {
+        "kind": {
+          "const": "sort-bins"
+        },
+        "bins": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/bin"
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 24,
+          "items": {
+            "$ref": "#/$defs/sortItem"
+          }
+        },
+        "intro": {
+          "$ref": "#/$defs/text"
+        },
+        "shuffle": {
+          "type": "boolean"
+        },
+        "sample": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 24,
+          "description": "Show this many items, drawn fresh each attempt: from the number of bins to the number of items."
+        }
+      }
+    },
+    "match-pairs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "left",
+        "right",
+        "pairs"
+      ],
+      "properties": {
+        "kind": {
+          "const": "match-pairs"
+        },
+        "left": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/card"
+          }
+        },
+        "right": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 11,
+          "items": {
+            "$ref": "#/$defs/card"
+          },
+          "description": "From left's count to left's count + 3; the extra cards are decoys."
+        },
+        "pairs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/pair"
+          },
+          "description": "One per left card, no right card twice."
+        },
+        "intro": {
+          "$ref": "#/$defs/text"
+        },
+        "shuffle": {
+          "type": "boolean"
+        }
+      }
+    },
+    "click-the-line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "lines",
+        "wrong"
+      ],
+      "properties": {
+        "kind": {
+          "const": "click-the-line"
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "wrong": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/wrong"
+          }
+        },
+        "intro": {
+          "$ref": "#/$defs/text"
+        },
+        "shuffle": {
+          "type": "boolean"
+        },
+        "language": {
+          "$ref": "#/$defs/language"
+        },
+        "decoys": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 5,
+          "items": {
+            "$ref": "#/$defs/decoy"
+          }
+        },
+        "tell_count": {
+          "type": "boolean",
+          "description": "Say how many lines are wrong."
+        }
+      }
+    }
+  }
+}
