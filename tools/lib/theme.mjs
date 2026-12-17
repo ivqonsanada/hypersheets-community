@@ -47,6 +47,9 @@ export const DESCRIPTION_MAX = 140;
 export const TEXT_REFUSED = /[\u0000-\u001f\u007f-\u009f<>`\\\u2028\u2029\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/u;
 export const TEXT_URL = /:\/\/|www\./i;
 
+// Values from the file are quoted and cut short in messages, so a newline or a
+// very long string cannot spill into CI logs as a line of its own.
+const show = (v) => JSON.stringify(typeof v === 'string' && v.length > 60 ? `${v.slice(0, 60)}...` : v);
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const typeName = (v) => (v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v);
 
@@ -66,7 +69,8 @@ export function validateTheme(theme, options = {}) {
   const exactKeys = (obj, path, allowed, required) => {
     for (const key of Object.keys(obj)) {
       if (!allowed.includes(key)) {
-        add('KEY_UNKNOWN', path ? `${path}.${key}` : key, `unknown key "${key}"`);
+        const name = /^[A-Za-z0-9_-]{1,40}$/.test(key) ? key : show(key);
+        add('KEY_UNKNOWN', path ? `${path}.${name}` : name, `unknown key ${show(key)}`);
       }
     }
     for (const key of required) {
@@ -95,15 +99,15 @@ export function validateTheme(theme, options = {}) {
   exactKeys(theme, '', ROOT_KEYS, REQUIRED_ROOT_KEYS);
 
   if (Object.hasOwn(theme, 'schema') && theme.schema !== 1) {
-    add(typeof theme.schema === 'number' ? 'SCHEMA_VERSION' : 'TYPE', 'schema', `schema must be the number 1, found ${JSON.stringify(theme.schema)}`);
+    add(typeof theme.schema === 'number' ? 'SCHEMA_VERSION' : 'TYPE', 'schema', `schema must be the number 1, found ${show(theme.schema)}`);
   }
 
   if (Object.hasOwn(theme, 'slug') && expectString(theme.slug, 'slug')) {
     const length = Array.from(theme.slug).length;
     if (!SLUG_PATTERN.test(theme.slug) || length < SLUG_MIN || length > SLUG_MAX) {
-      add('SLUG_FORMAT', 'slug', `slug "${theme.slug}" must be lowercase letters and digits joined by single hyphens, ${SLUG_MIN} to ${SLUG_MAX} characters`);
+      add('SLUG_FORMAT', 'slug', `slug ${show(theme.slug)} must be lowercase letters and digits joined by single hyphens, ${SLUG_MIN} to ${SLUG_MAX} characters`);
     } else if (options.folder !== undefined && theme.slug !== options.folder) {
-      add('SLUG_FOLDER', 'slug', `slug "${theme.slug}" must equal its folder name "${options.folder}"`);
+      add('SLUG_FOLDER', 'slug', `slug ${show(theme.slug)} must equal its folder name ${show(options.folder)}`);
     }
   }
 
@@ -136,12 +140,12 @@ export function validateTheme(theme, options = {}) {
   if (Object.hasOwn(theme, 'author') && expectObject(theme.author, 'author')) {
     exactKeys(theme.author, 'author', ['github'], ['github']);
     if (Object.hasOwn(theme.author, 'github') && expectString(theme.author.github, 'author.github') && !LOGIN_PATTERN.test(theme.author.github)) {
-      add('AUTHOR_LOGIN', 'author.github', `"${theme.author.github}" is not a GitHub login`);
+      add('AUTHOR_LOGIN', 'author.github', `${show(theme.author.github)} is not a GitHub login`);
     }
   }
 
   if (Object.hasOwn(theme, 'license') && expectString(theme.license, 'license') && theme.license !== LICENSE_ID) {
-    add('LICENSE', 'license', `license must be exactly "${LICENSE_ID}", found "${theme.license}"`);
+    add('LICENSE', 'license', `license must be exactly "${LICENSE_ID}", found ${show(theme.license)}`);
   }
 
   for (const mode of MODES) {
@@ -162,7 +166,7 @@ export function validateTheme(theme, options = {}) {
       if (HEX_PATTERN.test(tokens[key])) {
         good.set(key, tokens[key]);
       } else {
-        add('COLOR_FORMAT', path, `${path} must be a lowercase #rrggbb colour, found "${tokens[key]}"`);
+        add('COLOR_FORMAT', path, `${path} must be a lowercase #rrggbb colour, found ${show(tokens[key])}`);
       }
     }
     // Contrast only between colours that are themselves valid.

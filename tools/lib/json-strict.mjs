@@ -140,7 +140,7 @@ export function parseJson(text) {
         const keyAt = i;
         const key = readString();
         if (seen.has(key)) {
-          throw new JsonError('JSON_DUPLICATE_KEY', `key "${key}" appears twice in one object (offset ${keyAt})`);
+          throw new JsonError('JSON_DUPLICATE_KEY', `key ${JSON.stringify(key.slice(0, 60))} appears twice in one object (offset ${keyAt})`);
         }
         seen.add(key);
         skipSpace();
