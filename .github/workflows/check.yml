@@ -27,6 +27,9 @@ jobs:
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+          # No dependency cache: nothing is installed, and a cache a PR run
+          # could write is one more thing to trust.
+          package-manager-cache: false
 
       # Themes and packs are judged by the tools already on main, so a PR cannot
       # loosen the checks that run on itself.

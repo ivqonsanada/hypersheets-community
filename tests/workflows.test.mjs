@@ -29,6 +29,14 @@ for (const file of files) {
     assert.doesNotMatch(code, /write-all|:\s*write\b/);
   });
 
+  test(`${file}: every setup-node step turns the package manager cache off`, () => {
+    const steps = code.split(/\n(?=\s*- (?:name|uses):)/).filter((step) => /uses:\s*actions\/setup-node@/.test(step));
+    assert.ok(steps.length > 0);
+    for (const step of steps) {
+      assert.match(step, /^\s+package-manager-cache: false\s*$/m, step);
+    }
+  });
+
   test(`${file}: no event value is pasted straight into a shell line`, () => {
     for (const line of code.split('\n').filter((l) => /^\s*run:/.test(l))) {
       assert.doesNotMatch(line, /\$\{\{/, line);
