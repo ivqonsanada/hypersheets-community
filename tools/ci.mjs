@@ -72,6 +72,27 @@ export function classify(path) {
 
 const q = (s) => JSON.stringify(s);
 
+/** C0 and C1 controls, DEL and the line and paragraph separators: refused in any changed path. */
+export const PATH_CONTROL = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/u;
+
+/** A workflow command's message: % \r \n escaped, so it stays one command on one line. */
+export const escapeData = (s) => String(s).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+/** A workflow command's property value (title=): also : and , escaped, which end a property. */
+export const escapeProperty = (s) => escapeData(s).replace(/:/g, '%3A').replace(/,/g, '%2C');
+
+/**
+ * Text from a file or a path as an inline code span in a Markdown table cell:
+ * controls written as JSON escapes, | escaped for the table, and a backtick
+ * fence longer than any run of backticks inside.
+ */
+export function mdCode(value) {
+  const text = JSON.stringify(String(value)).slice(1, -1).replace(/\\"/g, '"').replace(/\|/g, '\\|');
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = '`'.repeat(longest + 1);
+  const pad = text.startsWith('`') || text.endsWith('`') || text.startsWith(' ') ? ' ' : '';
+  return `${fence}${pad}${text}${pad}${fence}`;
+}
+
 /**
  * Check one theme or pack folder at a commit.
  * @returns {{ kind: string, folder: string, path: string, status: 'ok' | 'removed' | 'invalid', slug?: string, hash?: string, bytes?: Buffer, errors?: object[] }}
@@ -132,7 +153,7 @@ const LOOK_ROWS = 100;
 
 /** The owner-look table for the step summary, cut at LOOK_ROWS rows. */
 function ownerLookSummary(looks) {
-  const rows = looks.slice(0, LOOK_ROWS).map((l) => `| \`${l.where}\` | \`${l.path}\` | ${l.kind} | \`${l.found}\` |`);
+  const rows = looks.slice(0, LOOK_ROWS).map((l) => `| ${mdCode(l.where)} | ${mdCode(l.path)} | ${l.kind} | ${mdCode(l.found)} |`);
   return [
     '',
     `### Owner look (advisory, not refused)`,
@@ -175,10 +196,11 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     return 2;
   }
   // Paths are printed quoted, so a name holding a newline cannot start a line of
-  // its own in the CI log (where a line starting with :: is a workflow command).
+  // its own in the CI log (where a line starting with :: is a workflow command),
+  // and an annotation's title and message are escaped the way GitHub reads them.
   const annotate = (level, title, message) => {
     if (inActions) {
-      log(`::${level} title=${title}::${message.replace(/[\r\n%]/g, ' ')}`);
+      log(`::${level} title=${escapeProperty(title)}::${escapeData(message)}`);
     }
   };
   const cwd = args.repo ? resolve(args.repo) : defaultCwd;
@@ -224,6 +246,10 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     annotate('error', 'Refused', message);
   };
 
+  for (const p of paths.filter((x) => PATH_CONTROL.test(x))) {
+    refuse(`${q(p)} holds a control or line separator character; no path may`);
+  }
+
   if (!args.release) {
     if (folders.size > 1) {
       refuse(`this PR touches ${folders.size} folders across themes/ and packs/ (${[...folders.keys()].map(q).join(', ')}); a PR may change one folder only`);
@@ -238,7 +264,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
         log(`!!!   ${q(p)}`);
       }
       log(`!!! check.yml validates themes and packs with the base branch's tools, so these changes do not judge themselves.\n${bar}\n`);
-      annotate('warning', 'Owner review needed', `changes repository files: ${buckets.owner.join(', ')}`);
+      annotate('warning', 'Owner review needed', `changes repository files: ${buckets.owner.map(q).join(', ')}`);
     }
   }
   if (!args.release && folders.size > 0) {
@@ -316,7 +342,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
   }
 
   if (env.GITHUB_STEP_SUMMARY) {
-    const rows = results.map((r) => `| ${r.kind} | \`${r.folder}\` | ${r.status} | ${r.hash ? `\`${r.hash}\`` : (r.errors ?? []).map((e) => e.code).join(', ')} |`);
+    const rows = results.map((r) => `| ${r.kind} | ${mdCode(r.folder)} | ${r.status} | ${r.hash ? mdCode(r.hash) : (r.errors ?? []).map((e) => mdCode(e.code)).join(', ')} |`);
     const summary = [
       `### Themes and packs at ${head.slice(0, 12)}`,
       '',

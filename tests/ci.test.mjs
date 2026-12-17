@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run as ci, classify, ownersFrom } from '../tools/ci.mjs';
+import { run as ci, classify, escapeData, escapeProperty, mdCode, ownersFrom } from '../tools/ci.mjs';
 import { run as dco, isSignedBy } from '../tools/dco.mjs';
 import { contentHash } from '../tools/lib/canonical.mjs';
 
@@ -597,6 +597,73 @@ test('a PR that changes no theme or pack needs no PR author', () => {
     assert.equal(capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true' }).code, 0);
   } finally {
     r.done();
+  }
+});
+
+// ── workflow command and Markdown escaping, control characters in paths (security review L4) ──
+
+test('annotation messages escape % CR LF, and titles also : and ,', () => {
+  assert.equal(escapeData('50% done\r\nnext'), '50%25 done%0D%0Anext');
+  assert.equal(escapeData('a:b,c'), 'a:b,c');
+  assert.equal(escapeProperty('Invalid theme a:b,c%d\n'), 'Invalid theme a%3Ab%2Cc%25d%0A');
+  // % first, so an escape is never escaped twice
+  assert.equal(escapeData('%0A'), '%250A');
+});
+
+test('a code span in the summary escapes the table pipe, outgrows backticks and shows controls as escapes', () => {
+  assert.equal(mdCode('bawaan'), '`bawaan`');
+  assert.equal(mdCode('a|b'), '`a\\|b`');
+  assert.equal(mdCode('x`y'), '``x`y``');
+  assert.equal(mdCode('``x'), '``` ``x ```');
+  assert.equal(mdCode('a\nb\u0007'), '`a\\nb\\u0007`');
+});
+
+test('in GitHub Actions, annotations from file and path values are escaped', () => {
+  const r = repo();
+  try {
+    r.write('themes/a:b,c%d/theme.json', bawaan);
+    r.commit('a strange folder name');
+    const res = capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true', PR_AUTHOR: 'ivqonsanada' });
+    assert.equal(res.code, 1);
+    assert.match(res.out, /^::error title=Invalid theme a%3Ab%2Cc%25d::SLUG_FOLDER$/m);
+  } finally {
+    r.done();
+  }
+});
+
+test('a changed path holding a control character is refused, and every log line stays one line', () => {
+  const r = repo();
+  try {
+    r.write('examples/x\ny/note.md', 'x\n');
+    r.write('examples/tab\there.md', 'x\n');
+    r.commit('control characters in names');
+    const res = capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true' });
+    assert.equal(res.code, 1);
+    assert.match(res.err, /REFUSED: "examples\/x\\ny\/note.md" holds a control or line separator character; no path may/);
+    assert.match(res.err, /REFUSED: "examples\/tab\\there.md" holds a control/);
+    for (const line of res.out.split('\n').filter((l) => l.startsWith('::'))) {
+      assert.match(line, /^::(error|warning) title=[^:,\r\n]*::[^\r\n]*$/, line);
+    }
+    assert.match(res.out, /::error title=Refused::"examples\/x\\ny\/note.md" holds/);
+  } finally {
+    r.done();
+  }
+});
+
+test('the step summary escapes Markdown in folder names', () => {
+  const r = repo();
+  const summary = join(mkdtempSync(join(tmpdir(), 'hs-sum-')), 'summary.md');
+  try {
+    r.write('themes/a|b`c/theme.json', bawaan);
+    r.commit('a pipe and a backtick');
+    capture(ci, ['--base', r.base, '--author', 'ivqonsanada'], r.dir, { GITHUB_STEP_SUMMARY: summary });
+    const row = readFileSync(summary, 'utf8').split('\n').find((l) => l.startsWith('| theme |'));
+    assert.equal(row, '| theme | ``a\\|b`c`` | invalid | `SLUG_FOLDER` |');
+    // four cells: the escaped pipe does not open a fifth
+    assert.equal(row.split(/(?<!\\)\|/).length - 2, 4);
+  } finally {
+    r.done();
+    rmSync(dirname(summary), { recursive: true, force: true });
   }
 });
 
