@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "slug": "bad-login",
+  "title": {
+    "id": "Teh Hijau",
+    "en": "Green Tea"
+  },
+  "description": {
+    "id": "Hijau matcha yang tenang di atas kertas krem, dan malam hijau tua yang teduh.",
+    "en": "Calm matcha green on cream paper, and a quiet deep green night."
+  },
+  "author": {
+    "github": "-ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "light": {
+    "ground": "#fbfcf7",
+    "bg": "#eef2e6",
+    "surface": "#ffffff",
+    "raised": "#eef2e6",
+    "line": "#dbe3cf",
+    "line-strong": "#bccaa9",
+    "f1": "#18251a",
+    "f2": "#3d4f3a",
+    "f3": "#4a5c46",
+    "f4": "#53654e",
+    "accent": "#6a9a3c",
+    "accent-text": "#3f6a1f",
+    "coin": "#8a6508",
+    "coin-hi": "#d9a520",
+    "live": "#b5352b",
+    "pass": "#2a7a3e",
+    "blue": "#2a5fb0",
+    "blue-face": "#2a5fb0",
+    "push-face": "#4f7d2c",
+    "push-edge": "#3a5e1f",
+    "field-edge": "#76876a"
+  },
+  "dark": {
+    "ground": "#0f1610",
+    "bg": "#0f1610",
+    "surface": "#19231a",
+    "raised": "#223024",
+    "line": "#2e3d2f",
+    "line-strong": "#435443",
+    "f1": "#e4ecdc",
+    "f2": "#cbd6c1",
+    "f3": "#a2b197",
+    "f4": "#9aa98f",
+    "accent": "#8cbf5f",
+    "accent-text": "#a7d27e",
+    "coin": "#e2c25a",
+    "coin-hi": "#f0d27a",
+    "live": "#ee6d60",
+    "pass": "#6fcf8a",
+    "blue": "#86b4f2",
+    "blue-face": "#2a5fb0",
+    "push-face": "#4f7d2c",
+    "push-edge": "#3a5e1f",
+    "field-edge": "#7f9078"
+  }
+}

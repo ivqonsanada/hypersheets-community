@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hyper Sheets theme, schema 1",
+  "description": "A look mod: colour tokens only, for light and dark. This file helps editors; tools/validate.mjs is the full check (it adds the slug-equals-folder rule, duplicate keys and the contrast table in CONTRIBUTING.md: f1 f2 f3 f4 accent-text blue on ground bg surface raised 4.5; coin live pass on ground bg surface raised 3.5; field-edge on ground bg surface 3.0; #ffffff on push-face 3.85; #ffffff on blue-face 4.5).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "slug",
+    "title",
+    "author",
+    "license",
+    "light",
+    "dark"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "minLength": 3,
+      "maxLength": 40,
+      "description": "Lowercase letters and digits joined by single hyphens, 3 to 40 characters, equal to the folder name."
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f<>`\\\\\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\."
+          },
+          "description": "The theme name in Indonesian, 1 to 40 characters. No control or direction characters, no < > ` \\, no link (\"://\" or \"www.\")."
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f<>`\\\\\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\."
+          },
+          "description": "The theme name in English, 1 to 40 characters. No control or direction characters, no < > ` \\, no link (\"://\" or \"www.\")."
+        }
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "en"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f<>`\\\\\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\."
+          },
+          "description": "One line about the theme in Indonesian, 1 to 140 characters. No control or direction characters, no < > ` \\, no link (\"://\" or \"www.\")."
+        },
+        "en": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f<>`\\\\\\u2028\\u2029\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]*$",
+          "not": {
+            "pattern": "://|[Ww][Ww][Ww]\\."
+          },
+          "description": "One line about the theme in English, 1 to 140 characters. No control or direction characters, no < > ` \\, no link (\"://\" or \"www.\")."
+        }
+      }
+    },
+    "author": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "github"
+      ],
+      "properties": {
+        "github": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+          "description": "Your own GitHub login."
+        }
+      }
+    },
+    "license": {
+      "const": "CC-BY-4.0"
+    },
+    "light": {
+      "$ref": "#/$defs/tokens"
+    },
+    "dark": {
+      "$ref": "#/$defs/tokens"
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "string",
+      "pattern": "^#[0-9a-f]{6}$",
+      "description": "A lowercase 6-digit hex colour, like #1a2b3c."
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ground",
+        "bg",
+        "surface",
+        "raised",
+        "line",
+        "line-strong",
+        "f1",
+        "f2",
+        "f3",
+        "f4",
+        "accent",
+        "accent-text",
+        "coin",
+        "coin-hi",
+        "live",
+        "pass",
+        "blue",
+        "blue-face",
+        "push-face",
+        "push-edge",
+        "field-edge"
+      ],
+      "properties": {
+        "ground": {
+          "$ref": "#/$defs/color"
+        },
+        "bg": {
+          "$ref": "#/$defs/color"
+        },
+        "surface": {
+          "$ref": "#/$defs/color"
+        },
+        "raised": {
+          "$ref": "#/$defs/color"
+        },
+        "line": {
+          "$ref": "#/$defs/color"
+        },
+        "line-strong": {
+          "$ref": "#/$defs/color"
+        },
+        "f1": {
+          "$ref": "#/$defs/color"
+        },
+        "f2": {
+          "$ref": "#/$defs/color"
+        },
+        "f3": {
+          "$ref": "#/$defs/color"
+        },
+        "f4": {
+          "$ref": "#/$defs/color"
+        },
+        "accent": {
+          "$ref": "#/$defs/color"
+        },
+        "accent-text": {
+          "$ref": "#/$defs/color"
+        },
+        "coin": {
+          "$ref": "#/$defs/color"
+        },
+        "coin-hi": {
+          "$ref": "#/$defs/color"
+        },
+        "live": {
+          "$ref": "#/$defs/color"
+        },
+        "pass": {
+          "$ref": "#/$defs/color"
+        },
+        "blue": {
+          "$ref": "#/$defs/color"
+        },
+        "blue-face": {
+          "$ref": "#/$defs/color"
+        },
+        "push-face": {
+          "$ref": "#/$defs/color"
+        },
+        "push-edge": {
+          "$ref": "#/$defs/color"
+        },
+        "field-edge": {
+          "$ref": "#/$defs/color"
+        }
+      }
+    }
+  }
+}
