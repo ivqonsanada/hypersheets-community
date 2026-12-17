@@ -35,9 +35,12 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: git worktree add --detach "$RUNNER_TEMP/base-tools" "$BASE_SHA"
 
+      # The PR author's login goes in through the environment, never pasted into
+      # the shell line; ci.mjs reads PR_AUTHOR for the authorship rules.
       - name: Changed paths, themes and packs (base branch's tools)
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: node "$RUNNER_TEMP/base-tools/tools/ci.mjs" --base "$BASE_SHA" --head HEAD
 
       - name: DCO sign-off on every commit (base branch's tools)

@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { run as ci, classify } from '../tools/ci.mjs';
+import { run as ci, classify, ownersFrom } from '../tools/ci.mjs';
 import { run as dco, isSignedBy } from '../tools/dco.mjs';
 import { contentHash } from '../tools/lib/canonical.mjs';
 
@@ -14,6 +14,8 @@ const bawaan = readFileSync(join(here, 'fixtures/themes/bawaan/theme.json'), 'ut
 const themeAs = (slug) => JSON.stringify({ ...JSON.parse(bawaan), slug }, null, 2) + '\n';
 const sortBins = readFileSync(join(here, 'fixtures/packs/valid/sort-bins/pack.json'), 'utf8');
 const packAs = (slug) => JSON.stringify({ ...JSON.parse(sortBins), slug }, null, 2) + '\n';
+const themeBy = (slug, github, extra = {}) => JSON.stringify({ ...JSON.parse(bawaan), slug, author: { github }, ...extra }, null, 2) + '\n';
+const packBy = (slug, github) => JSON.stringify({ ...JSON.parse(sortBins), slug, author: { github } }, null, 2) + '\n';
 
 const ME = { name: 'Ana Pembuat', email: 'ana@example.com' };
 
@@ -39,10 +41,12 @@ function repo() {
   return { dir, g, write, commit, base, done: () => rmSync(dir, { recursive: true, force: true }) };
 }
 
-function capture(fn, argv, cwd) {
+// The environment is empty unless a test gives one, so these tests behave the
+// same when `node --test` itself runs inside GitHub Actions.
+function capture(fn, argv, cwd, env = {}) {
   const out = [];
   const err = [];
-  const code = fn(argv, { cwd, log: (s) => out.push(s), err: (s) => err.push(s) });
+  const code = fn(argv, { cwd, log: (s) => out.push(s), err: (s) => err.push(s), env });
   return { code, out: out.join('\n'), err: err.join('\n') };
 }
 
@@ -395,7 +399,7 @@ test('the ci script runs from the command line', () => {
   try {
     r.write('themes/bawaan/theme.json', bawaan);
     r.commit('add bawaan');
-    const out = execFileSync(process.execPath, [join(here, '../tools/ci.mjs'), '--base', r.base], { cwd: r.dir }).toString();
+    const out = execFileSync(process.execPath, [join(here, '../tools/ci.mjs'), '--base', r.base, '--author', 'ivqonsanada'], { cwd: r.dir }).toString();
     assert.match(out, /ok +theme +bawaan [0-9a-f]{64}/);
   } finally {
     r.done();
@@ -405,14 +409,12 @@ test('the ci script runs from the command line', () => {
 test('owner-look matches are listed in the log and the step summary, and never refuse', () => {
   const r = repo();
   const summary = join(mkdtempSync(join(tmpdir(), 'hs-sum-')), 'summary.md');
-  const before = process.env.GITHUB_STEP_SUMMARY;
   try {
     const theme = JSON.parse(bawaan);
     theme.description = { id: 'Tema tenang. Info di ig @tehku.', en: 'A calm theme, see tiktok.com/tehku.' };
     r.write('themes/bawaan/theme.json', JSON.stringify(theme, null, 2));
     r.commit('a theme with handles');
-    process.env.GITHUB_STEP_SUMMARY = summary;
-    const res = capture(ci, ['--base', r.base], r.dir);
+    const res = capture(ci, ['--base', r.base], r.dir, { GITHUB_STEP_SUMMARY: summary });
     assert.equal(res.code, 0, res.err);
     assert.match(res.out, /Owner look \(advisory, not refused\): 3 match/);
     assert.match(res.out, /look +"themes\/bawaan" description\.id handle "@tehku"/);
@@ -422,11 +424,6 @@ test('owner-look matches are listed in the log and the step summary, and never r
     assert.match(text, /\| `themes\/bawaan` \| `description\.id` \| word \| `ig` \|/);
     assert.match(text, /\| theme \| `bawaan` \| ok \|/);
   } finally {
-    if (before === undefined) {
-      delete process.env.GITHUB_STEP_SUMMARY;
-    } else {
-      process.env.GITHUB_STEP_SUMMARY = before;
-    }
     r.done();
     rmSync(dirname(summary), { recursive: true, force: true });
   }
@@ -440,6 +437,164 @@ test('a theme with no owner-look match prints no owner-look list', () => {
     const res = capture(ci, ['--base', r.base], r.dir);
     assert.equal(res.code, 0, res.err);
     assert.doesNotMatch(res.out, /Owner look/);
+  } finally {
+    r.done();
+  }
+});
+
+// ── authorship (security review M3) ──
+
+/** A repo whose main holds CODEOWNERS with the owner, ana's theme and ana's pack. */
+function repoWithFolders() {
+  const r = repo();
+  r.write('.github/CODEOWNERS', '# owner\n* @ivqonsanada\n');
+  r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'ana'));
+  r.write('packs/paket-ana/pack.json', packBy('paket-ana', 'ana'));
+  const main = r.commit("main with ana's folders");
+  return { ...r, main };
+}
+
+test('ownersFrom reads the users on the last * line, not teams or comments', () => {
+  assert.deepEqual([...ownersFrom('* @IvqonSanada\n')], ['ivqonsanada']);
+  assert.deepEqual([...ownersFrom('# * @nobody\n*  @a @org/team @b # @c\n/docs/ @d\n')].sort(), ['a', 'b']);
+  assert.deepEqual([...ownersFrom('* @old\n* @new\n')], ['new']);
+  assert.deepEqual([...ownersFrom('/themes/ @x\n')], []);
+  assert.deepEqual([...ownersFrom('')], []);
+});
+
+test('a new folder passes when author.github is the PR author, letter case aside', () => {
+  const r = repo();
+  try {
+    r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'Ana-1'));
+    r.commit('ana adds a theme');
+    const res = capture(ci, ['--base', r.base, '--author', 'ana-1'], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /author +"themes\/teh-ana" new, by its author "ana-1"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('a new folder is refused when author.github is someone else, even the owner', () => {
+  const r = repo();
+  try {
+    r.write('.github/CODEOWNERS', '* @ivqonsanada\n');
+    const base = r.commit('codeowners');
+    r.write('packs/paket-budi/pack.json', packBy('paket-budi', 'ivqonsanada'));
+    r.commit("budi adds a pack in the owner's name");
+    const res = capture(ci, ['--base', base, '--author', 'budi'], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /REFUSED: "packs\/paket-budi" is a new folder, so its author.github \("ivqonsanada"\) must be the PR author \("budi"\)/);
+  } finally {
+    r.done();
+  }
+});
+
+test('an existing folder may be changed by its author on the base branch', () => {
+  const r = repoWithFolders();
+  try {
+    r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'ana', { title: { id: 'Teh Ana', en: 'Ana Tea' } }));
+    r.commit('ana renames her theme');
+    const res = capture(ci, ['--base', r.main, '--author', 'ANA'], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /author +"themes\/teh-ana" changed by its author "ANA"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('an existing folder is refused for anyone but its author or the owner', () => {
+  const r = repoWithFolders();
+  try {
+    r.write('packs/paket-ana/pack.json', packBy('paket-ana', 'budi'));
+    r.commit("budi takes ana's pack");
+    const res = capture(ci, ['--base', r.main, '--author', 'budi'], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /REFUSED: "packs\/paket-ana" belongs to "ana" on the base branch; only that author or the owner may change or remove it, and this PR is by "budi"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('the author may not hand the folder to another login; the owner may change anything', () => {
+  const r = repoWithFolders();
+  try {
+    r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'budi'));
+    r.commit('ana hands her theme to budi');
+    let res = capture(ci, ['--base', r.main, '--author', 'ana'], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /author.github must stay "ana", the PR author; only the owner may hand a folder to another login/);
+    res = capture(ci, ['--base', r.main, '--author', 'IvqonSanada'], r.dir);
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /author +"themes\/teh-ana" changed by the owner "IvqonSanada"/);
+  } finally {
+    r.done();
+  }
+});
+
+test('removing an existing folder follows the same rule', () => {
+  const r = repoWithFolders();
+  try {
+    r.g(['rm', '-q', 'themes/teh-ana/theme.json']);
+    r.commit("remove ana's theme");
+    assert.equal(capture(ci, ['--base', r.main, '--author', 'budi'], r.dir).code, 1);
+    const res = capture(ci, ['--base', r.main, '--author', 'ana'], r.dir);
+    assert.equal(res.code, 0, res.err);
+  } finally {
+    r.done();
+  }
+});
+
+test("the owner comes from the base branch's CODEOWNERS, so a PR cannot name itself owner", () => {
+  const r = repoWithFolders();
+  try {
+    r.write('.github/CODEOWNERS', '* @budi\n');
+    r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'budi'));
+    r.commit('budi names himself owner');
+    const res = capture(ci, ['--base', r.main, '--author', 'budi'], r.dir);
+    assert.equal(res.code, 1);
+    assert.match(res.err, /belongs to "ana" on the base branch/);
+  } finally {
+    r.done();
+  }
+});
+
+test('the PR author comes from PR_AUTHOR when --author is absent', () => {
+  const r = repoWithFolders();
+  try {
+    r.write('themes/teh-ana/theme.json', themeBy('teh-ana', 'ana', { title: { id: 'Teh', en: 'Tea' } }));
+    r.commit('ana edits');
+    assert.equal(capture(ci, ['--base', r.main], r.dir, { PR_AUTHOR: 'ana' }).code, 0);
+    assert.equal(capture(ci, ['--base', r.main], r.dir, { PR_AUTHOR: 'budi' }).code, 1);
+  } finally {
+    r.done();
+  }
+});
+
+test('with no PR author: refused in GitHub Actions, a note when run locally; a bad login is a usage error', () => {
+  const r = repo();
+  try {
+    r.write('themes/bawaan/theme.json', bawaan);
+    r.commit('add bawaan');
+    const local = capture(ci, ['--base', r.base], r.dir);
+    assert.equal(local.code, 0, local.err);
+    assert.match(local.out, /authorship not checked: no --author given/);
+    const actions = capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true', PR_AUTHOR: '' });
+    assert.equal(actions.code, 1);
+    assert.match(actions.err, /REFUSED: the PR author is unknown/);
+    assert.equal(capture(ci, ['--base', r.base, '--author', 'a b'], r.dir).code, 2);
+    assert.equal(capture(ci, ['--base', r.base], r.dir, { PR_AUTHOR: '-x' }).code, 2);
+  } finally {
+    r.done();
+  }
+});
+
+test('a PR that changes no theme or pack needs no PR author', () => {
+  const r = repo();
+  try {
+    r.write('README.md', '# changed\n');
+    r.commit('docs');
+    assert.equal(capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true' }).code, 0);
   } finally {
     r.done();
   }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The CI entry.
 //
-//   node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>]
+//   node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--author <login>]
 //     Pull request check. Lists the paths changed since the merge base and
 //     refuses the PR when it touches more than one folder across themes/ and
 //     packs/ together, or anything outside themes/, packs/, examples/ and the
@@ -11,6 +11,16 @@
 //     commit (never from the working tree) and prints its kind, slug and hash.
 //     Lists the owner-look matches (social hosts, @handles, words such as dm or
 //     wa) for the owner to read; that list is advisory and never refuses.
+//
+//     Authorship. The PR author's GitHub login comes from --author, or from
+//     the PR_AUTHOR environment variable (check.yml sets it from the event).
+//     A new folder is refused unless its author.github is the PR author. A
+//     folder that exists on the base branch may be changed or removed only by
+//     its author.github there or by the owner (the users on the `*` line of
+//     the base branch's .github/CODEOWNERS), and an author other than the
+//     owner keeps author.github as their own login. Letter case is ignored.
+//     In GitHub Actions a PR with no known author is refused; run locally,
+//     authorship is skipped with a note.
 //
 //   node tools/ci.mjs --release --base <before> --head <after> --out <dir>
 //     After a push to main. Validates every theme and pack the push changed
@@ -25,7 +35,7 @@ import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { changedPaths, readBlob, resolveBase, resolveCommit, treeEntry } from './lib/git.mjs';
-import { validateThemeBytes } from './lib/theme.mjs';
+import { LOGIN_PATTERN, validateThemeBytes } from './lib/theme.mjs';
 import { validatePackBytes } from './lib/pack.mjs';
 import { contentHash } from './lib/canonical.mjs';
 import { ownerLook } from './lib/owner-look.mjs';
@@ -41,6 +51,7 @@ const OWNER_FILES = new Set([
   'themes/LICENSE.md', 'themes/.gitkeep', 'packs/LICENSE.md', 'packs/.gitkeep',
 ]);
 const OWNER_DIRS = ['tools/', 'schemas/', '.github/', 'tests/'];
+const CODEOWNERS = '.github/CODEOWNERS';
 
 /** Sort one changed path into a bucket. */
 export function classify(path) {
@@ -59,15 +70,7 @@ export function classify(path) {
   return { kind: 'outside' };
 }
 
-// Paths are printed quoted, so a name holding a newline cannot start a line of
-// its own in the CI log (where a line starting with :: is a workflow command).
 const q = (s) => JSON.stringify(s);
-const inActions = process.env.GITHUB_ACTIONS === 'true';
-const annotate = (level, title, message) => {
-  if (inActions) {
-    console.log(`::${level} title=${title}::${message.replace(/[\r\n%]/g, ' ')}`);
-  }
-};
 
 /**
  * Check one theme or pack folder at a commit.
@@ -92,6 +95,39 @@ function checkFolder(kind, folder, head, cwd) {
   return { ...result, status: 'ok', slug: value.slug, hash: contentHash(value), bytes, value };
 }
 
+/**
+ * The owner logins: the users (not teams) on the last `*` line of a CODEOWNERS
+ * text, the line that covers every path. Lowercase.
+ * @param {string} text
+ * @returns {Set<string>}
+ */
+export function ownersFrom(text) {
+  let owners = new Set();
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.replace(/(^|\s)#.*$/, '').trim();
+    const [pattern, ...names] = line.split(/\s+/);
+    if (pattern === '*') {
+      owners = new Set(names.filter((n) => /^@[^/]+$/.test(n)).map((n) => n.slice(1).toLowerCase()).filter((n) => LOGIN_PATTERN.test(n)));
+    }
+  }
+  return owners;
+}
+
+/** author.github of a theme or pack file at a commit: a string, or null when absent, not a plain file or unreadable. */
+function authorAt(kind, folder, commit, cwd) {
+  const { dir, file, check } = KINDS[kind];
+  const entry = treeEntry(commit, `${dir}/${folder}/${file}`, cwd);
+  if (!entry) {
+    return { exists: false, author: null };
+  }
+  if (entry.type !== 'blob' || entry.mode !== '100644') {
+    return { exists: true, author: null };
+  }
+  const { value } = check(readBlob(entry.sha, cwd), folder);
+  const author = value?.author?.github;
+  return { exists: true, author: typeof author === 'string' && LOGIN_PATTERN.test(author) ? author : null };
+}
+
 const LOOK_ROWS = 100;
 
 /** The owner-look table for the step summary, cut at LOOK_ROWS rows. */
@@ -109,7 +145,7 @@ function ownerLookSummary(looks) {
   ].join('\n');
 }
 
-export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, err = console.error } = {}) {
+export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, err = console.error, env = process.env } = {}) {
   let args;
   try {
     ({ values: args } = parseArgs({
@@ -120,17 +156,31 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
         repo: { type: 'string' },
         release: { type: 'boolean', default: false },
         out: { type: 'string' },
+        author: { type: 'string' },
       },
       strict: true,
     }));
   } catch (e) {
-    err(`usage: node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--release --out <dir>]\n${e.message}`);
+    err(`usage: node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--author <login>] [--release --out <dir>]\n${e.message}`);
     return 2;
   }
   if (!args.base || (args.release && !args.out)) {
-    err('usage: node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--release --out <dir>]');
+    err('usage: node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--author <login>] [--release --out <dir>]');
     return 2;
   }
+  const inActions = env.GITHUB_ACTIONS === 'true';
+  const author = args.author ?? (env.PR_AUTHOR || undefined);
+  if (author !== undefined && !LOGIN_PATTERN.test(author)) {
+    err(`the PR author ${q(author)} is not a GitHub login`);
+    return 2;
+  }
+  // Paths are printed quoted, so a name holding a newline cannot start a line of
+  // its own in the CI log (where a line starting with :: is a workflow command).
+  const annotate = (level, title, message) => {
+    if (inActions) {
+      log(`::${level} title=${title}::${message.replace(/[\r\n%]/g, ' ')}`);
+    }
+  };
   const cwd = args.repo ? resolve(args.repo) : defaultCwd;
 
   let base;
@@ -191,6 +241,48 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       annotate('warning', 'Owner review needed', `changes repository files: ${buckets.owner.join(', ')}`);
     }
   }
+  if (!args.release && folders.size > 0) {
+    if (author === undefined) {
+      if (inActions) {
+        refuse('the PR author is unknown (PR_AUTHOR is not set), so authorship cannot be checked');
+      } else {
+        log('authorship not checked: no --author given (CI passes the PR author)');
+      }
+    } else {
+      const me = author.toLowerCase();
+      let owners;
+      try {
+        const entry = base.emptyTree ? null : treeEntry(base.sha, CODEOWNERS, cwd);
+        owners = entry && entry.type === 'blob' ? ownersFrom(readBlob(entry.sha, cwd).toString('utf8')) : new Set();
+      } catch (e) {
+        err(`git error: ${e.stderr?.toString().trim() || e.message}`);
+        return 2;
+      }
+      const isOwner = owners.has(me);
+      for (const key of [...folders.keys()].sort()) {
+        const { kind, folder } = folders.get(key);
+        const before = base.emptyTree ? { exists: false, author: null } : authorAt(kind, folder, base.sha, cwd);
+        const after = authorAt(kind, folder, head, cwd);
+        if (before.exists) {
+          if (isOwner) {
+            log(`author   ${q(key)} changed by the owner ${q(author)}`);
+          } else if (before.author === null || before.author.toLowerCase() !== me) {
+            refuse(`${q(key)} belongs to ${before.author === null ? 'nobody the check can read' : q(before.author)} on the base branch; only that author or the owner may change or remove it, and this PR is by ${q(author)}`);
+          } else if (after.exists && after.author !== null && after.author.toLowerCase() !== me) {
+            refuse(`${q(key)}: author.github must stay ${q(author)}, the PR author; only the owner may hand a folder to another login`);
+          } else {
+            log(`author   ${q(key)} changed by its author ${q(author)}`);
+          }
+        } else if (after.exists && after.author !== null) {
+          if (after.author.toLowerCase() !== me) {
+            refuse(`${q(key)} is a new folder, so its author.github (${q(after.author)}) must be the PR author (${q(author)})`);
+          } else {
+            log(`author   ${q(key)} new, by its author ${q(author)}`);
+          }
+        }
+      }
+    }
+  }
   for (const { path, kind } of buckets.extra) {
     refuse(`${q(path)}: a ${kind} folder holds only ${KINDS[kind].file} (no images or other files in schema 1)`);
   }
@@ -223,7 +315,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     }
   }
 
-  if (process.env.GITHUB_STEP_SUMMARY) {
+  if (env.GITHUB_STEP_SUMMARY) {
     const rows = results.map((r) => `| ${r.kind} | \`${r.folder}\` | ${r.status} | ${r.hash ? `\`${r.hash}\`` : (r.errors ?? []).map((e) => e.code).join(', ')} |`);
     const summary = [
       `### Themes and packs at ${head.slice(0, 12)}`,
@@ -233,7 +325,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       looks.length ? ownerLookSummary(looks) : '',
       '',
     ].join('\n');
-    appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+    appendFileSync(env.GITHUB_STEP_SUMMARY, summary);
   }
 
   if (failed) {

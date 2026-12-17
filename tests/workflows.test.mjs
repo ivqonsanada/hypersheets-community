@@ -35,3 +35,10 @@ for (const file of files) {
     }
   });
 }
+
+test('check.yml passes the PR author to ci.mjs through the environment', () => {
+  const text = readFileSync(new URL('check.yml', dir), 'utf8');
+  assert.match(text, /PR_AUTHOR: \$\{\{ github\.event\.pull_request\.user\.login \}\}/);
+  const step = text.slice(text.indexOf('PR_AUTHOR:'));
+  assert.match(step.split('\n').find((l) => /^\s*run:/.test(l)), /tools\/ci\.mjs/);
+});
