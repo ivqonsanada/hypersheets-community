@@ -1,21 +1,41 @@
 #!/usr/bin/env node
-// Validate theme files: `node tools/validate.mjs themes/<slug>/theme.json [...]`
-// The folder a file sits in must equal its slug. Prints the slug and content
-// hash of each valid theme, or each error with its code. Exit code 1 on any error.
+// Validate theme and pack files:
+//   node tools/validate.mjs themes/<slug>/theme.json packs/<slug>/pack.json [...]
+// The file name picks the check (theme.json or pack.json), and the folder a
+// file sits in must equal its slug. Prints the slug and content hash of each
+// valid file, or each error with its code. Exit code 1 on any error.
 
 import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { validateThemeBytes } from './lib/theme.mjs';
+import { validatePackBytes } from './lib/pack.mjs';
 import { contentHash } from './lib/canonical.mjs';
+
+const CHECKS = {
+  'theme.json': (bytes, folder) => {
+    const { theme, errors } = validateThemeBytes(bytes, { folder });
+    return { value: theme, errors };
+  },
+  'pack.json': (bytes, folder) => {
+    const { pack, errors } = validatePackBytes(bytes, { folder });
+    return { value: pack, errors };
+  },
+};
 
 const files = process.argv.slice(2);
 if (files.length === 0) {
-  console.error('usage: node tools/validate.mjs <themes/slug/theme.json> [...]');
+  console.error('usage: node tools/validate.mjs <themes/slug/theme.json | packs/slug/pack.json> [...]');
   process.exit(2);
 }
 
 let failed = false;
 for (const file of files) {
+  const check = CHECKS[basename(file)];
+  if (!check) {
+    failed = true;
+    console.error(`FAIL ${file}\n  FILE_NAME: the file must be named theme.json or pack.json`);
+    continue;
+  }
   const stat = lstatSync(file, { throwIfNoEntry: false });
   if (!stat || !stat.isFile()) {
     failed = true;
@@ -23,7 +43,7 @@ for (const file of files) {
     continue;
   }
   const folder = basename(dirname(resolve(file)));
-  const { theme, errors } = validateThemeBytes(readFileSync(file), { folder });
+  const { value, errors } = check(readFileSync(file), folder);
   if (errors.length > 0) {
     failed = true;
     console.error(`FAIL ${file}`);
@@ -32,6 +52,6 @@ for (const file of files) {
     }
     continue;
   }
-  console.log(`ok   ${theme.slug} ${contentHash(theme)}  ${file}`);
+  console.log(`ok   ${value.slug} ${contentHash(value)}  ${file}`);
 }
 process.exit(failed ? 1 : 0);
