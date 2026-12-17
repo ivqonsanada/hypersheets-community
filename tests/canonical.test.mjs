@@ -71,3 +71,14 @@ test('the reader refuses bad UTF-8 and files over the size limit', () => {
   assert.throws(() => parseJsonBytes(Uint8Array.from([0x22, 0xff, 0x22])), { code: 'JSON_ENCODING' });
   assert.throws(() => parseJsonBytes(new Uint8Array(17 * 1024).fill(0x20)), { code: 'FILE_TOO_LARGE' });
 });
+
+test('the size limit can be set per file kind, and is counted in bytes', () => {
+  const padded = (size) => {
+    const bytes = new Uint8Array(size).fill(0x20);
+    bytes.set(Buffer.from('{}'), 0);
+    return bytes;
+  };
+  assert.deepEqual(parseJsonBytes(padded(64 * 1024), { maxBytes: 64 * 1024 }), {});
+  assert.throws(() => parseJsonBytes(padded(64 * 1024 + 1), { maxBytes: 64 * 1024 }), { code: 'FILE_TOO_LARGE', message: /limit is 65536/ });
+  assert.throws(() => parseJsonBytes(padded(16 * 1024 + 1)), { code: 'FILE_TOO_LARGE', message: /limit is 16384/ });
+});

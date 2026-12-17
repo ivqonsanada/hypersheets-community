@@ -1,4 +1,4 @@
-// A strict JSON reader for theme files.
+// A strict JSON reader for theme and pack files.
 //
 // JSON.parse is not enough here:
 // - it keeps the last of two equal keys, so a reviewer could read one value in
@@ -8,6 +8,7 @@
 // - it accepts lone UTF-16 surrogates (\ud800), which PHP refuses.
 // This reader refuses all three, plus a byte order mark and deep nesting.
 
+/** The theme limit, and the default. A pack passes its own (64 KiB, MODS-PLAN section 11). */
 export const MAX_BYTES = 16 * 1024;
 const MAX_DEPTH = 16;
 
@@ -21,10 +22,11 @@ export class JsonError extends Error {
 /**
  * Decode bytes as strict UTF-8 and parse them.
  * @param {Uint8Array} bytes
+ * @param {{ maxBytes?: number }} [options]
  */
-export function parseJsonBytes(bytes) {
-  if (bytes.length > MAX_BYTES) {
-    throw new JsonError('FILE_TOO_LARGE', `the file is ${bytes.length} bytes, the limit is ${MAX_BYTES}`);
+export function parseJsonBytes(bytes, { maxBytes = MAX_BYTES } = {}) {
+  if (bytes.length > maxBytes) {
+    throw new JsonError('FILE_TOO_LARGE', `the file is ${bytes.length} bytes, the limit is ${maxBytes}`);
   }
   let text;
   try {
