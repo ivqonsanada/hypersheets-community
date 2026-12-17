@@ -14,6 +14,7 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 - `schemas/theme.schema.json` dan `schemas/pack.schema.json`: JSON Schema untuk editor, supaya kunci dan formatnya langsung dicek saat kamu mengetik.
 - `tools/`: alat pengecek tanpa dependensi (Node 22): validasi tema dan paket, aturan kontras, dan hash isi.
 - `tests/`: tes untuk alat-alat itu (`node --test`).
+- `OWNER-SETUP.md`: pengaturan GitHub yang wajib dipasang pemilik sebelum repositori ini dibuka untuk umum.
 
 ### Paket latihan
 
@@ -46,6 +47,7 @@ This repository is where the community makes themes and practice packs for Hyper
 - `schemas/theme.schema.json` and `schemas/pack.schema.json`: JSON Schemas for editors, so keys and formats are checked as you type.
 - `tools/`: zero-dependency checkers (Node 22): theme and pack validation, the contrast rules and the content hash.
 - `tests/`: tests for those tools (`node --test`).
+- `OWNER-SETUP.md`: the GitHub settings the owner must turn on before this repository goes public.
 
 ### Practice packs
 

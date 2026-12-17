@@ -50,3 +50,11 @@ test('check.yml passes the PR author to ci.mjs through the environment', () => {
   const step = text.slice(text.indexOf('PR_AUTHOR:'));
   assert.match(step.split('\n').find((l) => /^\s*run:/.test(l)), /tools\/ci\.mjs/);
 });
+
+test('check.yml no longer claims a PR cannot loosen its own checks, and says why', () => {
+  const text = readFileSync(new URL('check.yml', dir), 'utf8');
+  assert.doesNotMatch(text, /a PR cannot\s+(#\s*)?loosen the checks that run on itself/);
+  assert.match(text, /GitHub runs the PR's own copy of this file/);
+  assert.match(text, /OWNER-SETUP\.md/);
+  assert.match(text, /^on:\n  pull_request:\n/m);
+});

@@ -690,6 +690,27 @@ test('examples, the docs and the PR template are owner-only, with the loud notic
   }
 });
 
+test('a PR that changes .github/ is flagged as untrusted; one that changes only tools/ is not', () => {
+  const r = repo();
+  try {
+    r.write('tools/ci.mjs', '// changed\n');
+    const mid = r.commit('tools only');
+    let res = capture(ci, ['--base', r.base], r.dir, { GITHUB_ACTIONS: 'true' });
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /from the base branch, so a change to tools\/ does not judge itself/);
+    assert.doesNotMatch(res.out, /untrusted/);
+    r.write('.github/workflows/check.yml', 'name: check\n');
+    r.commit('the workflow');
+    res = capture(ci, ['--base', mid], r.dir, { GITHUB_ACTIONS: 'true' });
+    assert.equal(res.code, 0, res.err);
+    assert.match(res.out, /This PR changes \.github\/\. A pull_request run uses the PR's own workflow files/);
+    assert.match(res.out, /Read the PR as untrusted \(OWNER-SETUP\.md\)/);
+    assert.match(res.out, /^::warning title=Untrusted workflow::/m);
+  } finally {
+    r.done();
+  }
+});
+
 test('DCO passes when every commit is signed off by its author', () => {
   const r = repo();
   try {

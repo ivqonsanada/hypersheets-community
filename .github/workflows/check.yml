@@ -1,5 +1,10 @@
 # Checks for every pull request. Runs the PR's code with a read-only token and
 # no secrets. Never switch this to pull_request_target.
+#
+# On pull_request, GitHub runs the PR's own copy of this file, not main's. A PR
+# that changes .github/workflows/ can change or skip every step below, so its
+# green check proves nothing: read such a PR as untrusted. Only a repository
+# ruleset that requires this workflow from main closes that (OWNER-SETUP.md).
 name: check
 
 on:
@@ -31,8 +36,9 @@ jobs:
           # could write is one more thing to trust.
           package-manager-cache: false
 
-      # Themes and packs are judged by the tools already on main, so a PR cannot
-      # loosen the checks that run on itself.
+      # ci.mjs and dco.mjs come from the base commit, so a PR that changes only
+      # tools/ cannot loosen the checks run on itself. A PR that changes this
+      # workflow file can (see the top of the file).
       - name: Take the base branch's tools
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

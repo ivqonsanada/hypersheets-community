@@ -6,7 +6,7 @@ import { TOKEN_KEYS } from '../tools/lib/theme.mjs';
 import { KINDS, LANGUAGES, PACK_ERROR_CODES, TOPICS } from '../tools/lib/pack.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
+const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'OWNER-SETUP.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
 
 test('the docs hold no em or en dashes, and the Indonesian follows the house words', () => {
   for (const file of docs) {
@@ -59,4 +59,16 @@ test('the tiny pack examples in CONTRIBUTING are valid specs', async () => {
     items: blocks.map((spec, i) => ({ id: `soal-${i}`, brief: { id: 'Kerjakan.', en: 'Do it.' }, spec })),
   };
   assert.deepEqual(validatePack(pack, { folder: 'contoh' }), []);
+});
+
+test('OWNER-SETUP names every setting the security review asked for', () => {
+  const text = read('OWNER-SETUP.md');
+  assert.match(text, /^# Owner setup before going public$/m);
+  for (const needle of [
+    'repository ruleset', 'Require status checks to pass', '`check`', 'Require workflows to pass before merging',
+    'Require review from Code Owners', 'Require approval for all outside collaborators',
+    'Never switch `check.yml` to `pull_request_target`', 'touches anything under `.github/`',
+  ]) {
+    assert.ok(text.includes(needle), needle);
+  }
 });

@@ -262,7 +262,13 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
       for (const p of buckets.owner) {
         log(`!!!   ${q(p)}`);
       }
-      log(`!!! check.yml validates themes and packs with the base branch's tools, so these changes do not judge themselves.\n${bar}\n`);
+      log("!!! check.yml runs ci.mjs and dco.mjs from the base branch, so a change to tools/ does not judge itself.");
+      if (buckets.owner.some((p) => p.startsWith('.github/'))) {
+        log("!!! This PR changes .github/. A pull_request run uses the PR's own workflow files, so this run");
+        log('!!! may not be the check on main at all. Read the PR as untrusted (OWNER-SETUP.md).');
+        annotate('warning', 'Untrusted workflow', 'this PR changes .github/, and a pull_request run uses the PR\'s own workflow files');
+      }
+      log(`${bar}\n`);
       annotate('warning', 'Owner review needed', `changes repository files: ${buckets.owner.map(q).join(', ')}`);
     }
   }
