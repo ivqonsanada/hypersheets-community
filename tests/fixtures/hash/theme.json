@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "slug": "bawaan",
+  "title": {
+    "id": "Bawaan",
+    "en": "Default"
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "light": {
+    "ground": "#ffffff",
+    "bg": "#f1f5f9",
+    "surface": "#ffffff",
+    "raised": "#f1f5f9",
+    "line": "#e2e8f0",
+    "line-strong": "#cbd5e1",
+    "f1": "#0f172a",
+    "f2": "#475569",
+    "f3": "#556479",
+    "f4": "#5f6f84",
+    "accent": "#f97316",
+    "accent-text": "#c2410c",
+    "coin": "#b07207",
+    "coin-hi": "#f59e0b",
+    "live": "#d61f37",
+    "pass": "#1d875a",
+    "blue": "#0b64f4",
+    "blue-face": "#0b64f4",
+    "push-face": "#e44d26",
+    "push-edge": "#b5381b",
+    "field-edge": "#7c8ba1"
+  },
+  "dark": {
+    "ground": "#111827",
+    "bg": "#111827",
+    "surface": "#1f2937",
+    "raised": "#283446",
+    "line": "#374151",
+    "line-strong": "#4b5563",
+    "f1": "#e5e7eb",
+    "f2": "#d1d5db",
+    "f3": "#9ca3af",
+    "f4": "#959dab",
+    "accent": "#f97316",
+    "accent-text": "#fb923c",
+    "coin": "#f7cb45",
+    "coin-hi": "#f7cb45",
+    "live": "#e75569",
+    "pass": "#35d492",
+    "blue": "#6da2f8",
+    "blue-face": "#0b64f4",
+    "push-face": "#e44d26",
+    "push-edge": "#b5381b",
+    "field-edge": "#7b8494"
+  }
+}
