@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "slug": "cari-salah-python",
+  "title": {
+    "id": "Cari yang Salah di Python",
+    "en": "Spot the Mistake in Python"
+  },
+  "description": {
+    "id": "Tiga program Python pendek, masing-masing dengan kesalahan yang sering dibuat pemula. Ketuk baris yang salah, dan hati-hati dengan baris yang cuma terlihat salah.",
+    "en": "Three short Python programs, each with a mistake beginners often make. Tap the wrong lines, and watch out for lines that only look wrong."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "python",
+  "items": [
+    {
+      "id": "umur-tahun-depan",
+      "brief": {
+        "id": "Program ini menanyakan nama dan umur, menyapa, lalu mencetak umur tahun depan. Saat dijalankan, ia berhenti dengan galat. Ketuk baris penyebabnya.",
+        "en": "This program asks for a name and an age, says hello, then prints next year's age. When it runs, it stops with an error. Tap the line that causes it."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "python",
+        "lines": [
+          "nama = input(\"Siapa namamu? \")",
+          "umur = input(\"Berapa umurmu? \")",
+          "tahun_depan = umur + 1",
+          "print(\"Halo, \" + nama)",
+          "print(\"Tahun depan umurmu\", tahun_depan)"
+        ],
+        "wrong": [
+          {
+            "line": 2,
+            "why": { "id": "input selalu memberi teks (str), meskipun yang diketik angka. Teks enggak bisa dijumlahkan dengan angka, jadi Python berhenti dengan TypeError. Ubah dulu menjadi angka: int(umur) + 1.", "en": "input always gives back text (a str), even when a number is typed. Text cannot be added to a number, so Python stops with a TypeError. Turn it into a number first: int(umur) + 1." }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 3,
+            "why": { "id": "Baris ini benar. \"Halo, \" dan nama sama-sama teks, dan + boleh menyambung dua teks.", "en": "This line is right. \"Halo, \" and nama are both text, and + may join two texts." }
+          },
+          {
+            "line": 4,
+            "why": { "id": "Baris ini benar. print boleh menerima beberapa nilai yang dipisah koma, dan ia menaruh spasi di antaranya.", "en": "This line is right. print may take several values separated by commas, and it puts a space between them." }
+          }
+        ],
+        "tell_count": true
+      }
+    },
+    {
+      "id": "lulus-atau-belum",
+      "brief": {
+        "id": "Program ini mencetak Lulus kalau nilainya 70 atau lebih, dan Coba lagi kalau kurang. Ada baris yang salah tulis sehingga program enggak bisa jalan. Ketuk setiap baris yang salah.",
+        "en": "This program prints Lulus when the score is 70 or more, and Coba lagi when it is less. Some lines are written wrong, so the program cannot run. Tap every wrong line."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "python",
+        "lines": [
+          "nilai = 75",
+          "if nilai >= 70",
+          "    print(\"Lulus\")",
+          "else:",
+          "print(\"Coba lagi\")"
+        ],
+        "wrong": [
+          {
+            "line": 1,
+            "why": { "id": "Baris if harus diakhiri titik dua. Yang benar: if nilai >= 70:", "en": "An if line must end with a colon. The right line: if nilai >= 70:" }
+          },
+          {
+            "line": 4,
+            "why": { "id": "Isi else harus menjorok ke dalam, sama seperti isi if. Tanpa spasi di depannya, Python berhenti dengan IndentationError.", "en": "What belongs to else must be indented, just like what belongs to if. Without spaces in front, Python stops with an IndentationError." }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 0,
+            "why": { "id": "Baris ini benar. Satu tanda = menyimpan nilai ke variabel. Tanda == baru dipakai untuk membandingkan.", "en": "This line is right. A single = stores a value in a variable. == is the one used to compare." }
+          }
+        ],
+        "tell_count": true
+      }
+    },
+    {
+      "id": "daftar-buah",
+      "brief": {
+        "id": "Program ini ingin mencetak setiap buah, lalu buah pertama, lalu banyaknya buah. Ada baris yang salah: ada yang membuat galat, ada juga yang jalan tapi hasilnya keliru. Ketuk setiap baris yang salah.",
+        "en": "This program wants to print every fruit, then the first fruit, then how many fruits there are. Some lines are wrong: one causes an error, another runs but gives the wrong result. Tap every wrong line."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "python",
+        "lines": [
+          "buah = [\"apel\", \"jeruk\", \"mangga\"]",
+          "for b in buah:",
+          "    print(b)",
+          "print(\"Buah pertama:\", buah[1])",
+          "print(\"Banyaknya buah:\", buah.length)"
+        ],
+        "wrong": [
+          {
+            "line": 3,
+            "why": { "id": "Indeks list dimulai dari 0, jadi buah[1] adalah jeruk. Buah pertama adalah buah[0].", "en": "List indexes start at 0, so buah[1] is jeruk. The first fruit is buah[0]." }
+          },
+          {
+            "line": 4,
+            "why": { "id": "List di Python enggak punya .length, jadi Python berhenti dengan AttributeError. Banyaknya isi dihitung dengan len(buah).", "en": "A Python list has no .length, so Python stops with an AttributeError. The number of items is len(buah)." }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 1,
+            "why": { "id": "Baris ini benar. b hanyalah nama variabel yang memegang satu buah di setiap putaran. Nama lain, misalnya item, juga boleh.", "en": "This line is right. b is just a variable name that holds one fruit on each pass. Another name, such as item, works too." }
+          }
+        ],
+        "tell_count": true
+      }
+    }
+  ]
+}

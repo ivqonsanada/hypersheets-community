@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "slug": "metode-array",
+  "title": {
+    "id": "Metode Array JavaScript",
+    "en": "JavaScript Array Methods"
+  },
+  "description": {
+    "id": "Pasangkan metode array yang paling sering dipakai dengan hasil dan kerjanya. Untuk pemula yang sudah bisa membuat array.",
+    "en": "Match the array methods you use most with what they return and what they do. For beginners who can already make an array."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "javascript",
+  "items": [
+    {
+      "id": "hasil-callback",
+      "brief": {
+        "id": "Ada array angka yang berisi 1, 2, 3, dan 4. Pasangkan tiap pemanggilan metode dengan nilai yang dikembalikannya. Dua hasil enggak punya pasangan.",
+        "en": "There is an array angka that holds 1, 2, 3 and 4. Match each method call with the value it returns. Two results have no match."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "intro": "`const angka = [1, 2, 3, 4];`",
+        "left": [
+          { "id": "map", "text": "angka.map((n) => n * 2)" },
+          { "id": "filter", "text": "angka.filter((n) => n > 2)" },
+          { "id": "find", "text": "angka.find((n) => n > 2)" },
+          { "id": "includes", "text": "angka.includes(5)" }
+        ],
+        "right": [
+          { "id": "hasil-map", "text": "[2, 4, 6, 8]" },
+          { "id": "hasil-filter", "text": "[3, 4]" },
+          { "id": "hasil-find", "text": "3" },
+          { "id": "hasil-includes", "text": "false" },
+          { "id": "pengecoh-sebagian", "text": "[1, 2]" },
+          { "id": "pengecoh-true", "text": "true" }
+        ],
+        "pairs": [
+          {
+            "left": "map",
+            "right": "hasil-map",
+            "why": { "id": "map menjalankan fungsinya pada setiap isi dan mengembalikan array baru berisi hasilnya. Panjangnya selalu sama dengan array asal.", "en": "map runs its function on every element and returns a new array of the results. It always has the same length as the original." }
+          },
+          {
+            "left": "filter",
+            "right": "hasil-filter",
+            "why": { "id": "filter mengembalikan array baru berisi isi yang lolos syarat. Hanya 3 dan 4 yang lebih besar dari 2.", "en": "filter returns a new array of the elements that pass the test. Only 3 and 4 are greater than 2." }
+          },
+          {
+            "left": "find",
+            "right": "hasil-find",
+            "why": { "id": "find berhenti di isi pertama yang lolos syarat dan mengembalikan isi itu sendiri, bukan array. Yang pertama lebih besar dari 2 adalah 3.", "en": "find stops at the first element that passes the test and returns that element itself, not an array. The first one greater than 2 is 3." }
+          },
+          {
+            "left": "includes",
+            "right": "hasil-includes",
+            "why": { "id": "includes menjawab ya atau tidak: apakah nilai itu ada di array. 5 enggak ada, jadi hasilnya false.", "en": "includes answers yes or no: is that value in the array? 5 is not there, so it returns false." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ubah-ujung-array",
+      "brief": {
+        "id": "Empat metode ini menambah atau membuang isi di ujung array, dan semuanya mengubah array aslinya. Pasangkan tiap metode dengan kerjanya. Ada satu penjelasan yang enggak punya pasangan.",
+        "en": "These four methods add or remove elements at the ends of an array, and all of them change the original array. Match each method with what it does. One description has no match."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          { "id": "push", "text": "push()" },
+          { "id": "pop", "text": "pop()" },
+          { "id": "unshift", "text": "unshift()" },
+          { "id": "shift", "text": "shift()" }
+        ],
+        "right": [
+          { "id": "arti-push", "text": { "id": "Menambah isi di akhir array, lalu mengembalikan panjang barunya", "en": "Adds elements at the end, then returns the new length" } },
+          { "id": "arti-pop", "text": { "id": "Membuang isi terakhir, lalu mengembalikan isi yang dibuang itu", "en": "Removes the last element, then returns that element" } },
+          { "id": "arti-unshift", "text": { "id": "Menambah isi di awal array, lalu mengembalikan panjang barunya", "en": "Adds elements at the start, then returns the new length" } },
+          { "id": "arti-shift", "text": { "id": "Membuang isi pertama, lalu mengembalikan isi yang dibuang itu", "en": "Removes the first element, then returns that element" } },
+          { "id": "arti-sort", "text": { "id": "Mengurutkan isi array", "en": "Sorts the elements of the array" } }
+        ],
+        "pairs": [
+          {
+            "left": "push",
+            "right": "arti-push",
+            "why": { "id": "[1, 2].push(3) membuat arraynya menjadi [1, 2, 3] dan mengembalikan 3, panjang barunya.", "en": "[1, 2].push(3) makes the array [1, 2, 3] and returns 3, its new length." }
+          },
+          {
+            "left": "pop",
+            "right": "arti-pop",
+            "why": { "id": "[1, 2, 3].pop() membuang 3 dan mengembalikan 3. Arraynya tinggal [1, 2].", "en": "[1, 2, 3].pop() removes 3 and returns 3. The array is left as [1, 2]." }
+          },
+          {
+            "left": "unshift",
+            "right": "arti-unshift",
+            "why": { "id": "unshift adalah kebalikan shift. [2, 3].unshift(1) membuat arraynya [1, 2, 3] dan mengembalikan 3.", "en": "unshift is the opposite of shift. [2, 3].unshift(1) makes the array [1, 2, 3] and returns 3." }
+          },
+          {
+            "left": "shift",
+            "right": "arti-shift",
+            "why": { "id": "[1, 2, 3].shift() membuang 1 dan mengembalikan 1. Isi lainnya bergeser maju: [2, 3].", "en": "[1, 2, 3].shift() removes 1 and returns 1. The rest move up: [2, 3]." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hasil-tanpa-callback",
+      "brief": {
+        "id": "Metode ini dipanggil tanpa fungsi di dalamnya. Pasangkan tiap pemanggilan dengan nilai yang dikembalikannya. Dua hasil enggak punya pasangan.",
+        "en": "These methods are called without a function inside. Match each call with the value it returns. Two results have no match."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          { "id": "join", "text": "[\"a\", \"b\", \"c\"].join(\"-\")" },
+          { "id": "slice", "text": "[1, 2, 3].slice(1)" },
+          { "id": "index-of", "text": "[\"x\", \"y\", \"z\"].indexOf(\"z\")" },
+          { "id": "length", "text": "[5, 6, 7, 8].length" }
+        ],
+        "right": [
+          { "id": "hasil-join", "text": "\"a-b-c\"" },
+          { "id": "hasil-slice", "text": "[2, 3]" },
+          { "id": "hasil-index-of", "text": "2" },
+          { "id": "hasil-length", "text": "4" },
+          { "id": "pengecoh-abc", "text": "\"abc\"" },
+          { "id": "pengecoh-satu", "text": "[1]" }
+        ],
+        "pairs": [
+          {
+            "left": "join",
+            "right": "hasil-join",
+            "why": { "id": "join menggabungkan semua isi menjadi satu string, dengan pemisah yang kamu berikan di antara tiap isi.", "en": "join turns all the elements into one string, with the separator you give between each of them." }
+          },
+          {
+            "left": "slice",
+            "right": "hasil-slice",
+            "why": { "id": "slice(1) menyalin isi mulai dari indeks 1 sampai akhir. Indeks dimulai dari 0, jadi angka 1 di indeks 0 enggak ikut.", "en": "slice(1) copies the elements from index 1 to the end. Indexes start at 0, so the 1 at index 0 is left out." }
+          },
+          {
+            "left": "index-of",
+            "right": "hasil-index-of",
+            "why": { "id": "indexOf mengembalikan posisi isi itu. \"z\" ada di indeks 2, karena hitungannya mulai dari 0.", "en": "indexOf returns where that element sits. \"z\" is at index 2, since counting starts at 0." }
+          },
+          {
+            "left": "length",
+            "right": "hasil-length",
+            "why": { "id": "length adalah banyaknya isi. Ada empat angka, jadi hasilnya 4. length adalah properti, bukan metode, jadi ditulis tanpa tanda kurung.", "en": "length is the number of elements. There are four numbers, so it is 4. length is a property, not a method, so it has no brackets." }
+          }
+        ]
+      }
+    }
+  ]
+}
