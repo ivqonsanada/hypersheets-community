@@ -22,6 +22,8 @@
    cp examples/teh-hijau/theme.json themes/nama-temamu/theme.json
    ```
 
+   Contoh tema lain (`pasir`, `kontras-tinggi`, `kabut`) dan contoh paket untuk tiap jenis soal ada di daftar Contoh di [README.md](README.md#contoh).
+
 2. Ubah `slug` supaya sama persis dengan nama folder, lalu isi judul, deskripsi, login GitHub-mu, dan warnanya.
 3. Cek di komputermu (Node 22, tanpa `npm install`):
 
@@ -263,6 +265,8 @@ Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets
    mkdir -p themes/your-theme
    cp examples/teh-hijau/theme.json themes/your-theme/theme.json
    ```
+
+   More sample themes (`pasir`, `kontras-tinggi`, `kabut`) and a sample pack for each puzzle kind are in the Examples list in [README.md](README.md#examples).
 
 2. Set `slug` to exactly the folder name, then fill in the title, the description, your GitHub login and the colours.
 3. Check it locally (Node 22, no `npm install`):

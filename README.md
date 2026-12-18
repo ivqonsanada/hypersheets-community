@@ -10,7 +10,7 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 
 - `themes/<slug>/theme.json`: tema yang sudah diterima.
 - `packs/<slug>/pack.json`: paket latihan yang sudah diterima.
-- `examples/teh-hijau/theme.json` dan `examples/packs/git-dasar/pack.json`: contoh tema dan contoh paket yang lengkap. Folder `examples/` enggak pernah diterbitkan.
+- `examples/`: contoh tema dan paket yang lengkap (lihat [Contoh](#contoh)). Folder `examples/` enggak pernah diterbitkan.
 - `schemas/theme.schema.json` dan `schemas/pack.schema.json`: JSON Schema untuk editor, supaya kunci dan formatnya langsung dicek saat kamu mengetik.
 - `tools/`: alat pengecek tanpa dependensi (Node 22): validasi tema dan paket, aturan kontras, dan hash isi.
 - `tests/`: tes untuk alat-alat itu (`node --test`).
@@ -19,6 +19,25 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 ### Paket latihan
 
 Paket adalah kumpulan pendek 3 sampai 30 soal latihan dalam empat jenis soal yang sudah ada di aplikasi: menyusun urutan (`order-steps`), memilah ke wadah (`sort-bins`), memasangkan (`match-pairs`), dan mengetuk baris yang salah (`click-the-line`). Aplikasi menilainya di browser dengan mesin soalnya sendiri, hanya dari isi `pack.json`. Tidak ada kode dari paket yang dijalankan. Kemajuan belajar disimpan di perangkat pelajar, bukan di akunnya, dan paket enggak memberi XP, koin, atau lencana.
+
+### Contoh
+
+Salin contoh yang paling mirip dengan yang ingin kamu buat. Semuanya lolos setiap aturan, dan hash isinya dikunci di `tests/examples.test.mjs`.
+
+Tema:
+
+- `examples/teh-hijau/theme.json` (Teh Hijau): hijau matcha yang tenang di atas kertas krem.
+- `examples/pasir/theme.json` (Pasir): tema terang yang hangat, kertas pasir dengan aksen terakota, dan malam cokelat kopi.
+- `examples/kontras-tinggi/theme.json` (Kontras Tinggi): hitam di atas putih dan putih di atas hitam, dengan garis tegas. Teks `f1` sampai `f4` paling sedikit 10:1 di setiap latar.
+- `examples/kabut/theme.json` (Kabut): abu-abu batu dan hijau sage yang redup, untuk yang suka warna tenang.
+
+Paket, masing-masing untuk pemula:
+
+- `examples/packs/git-dasar/pack.json` (Langkah Pertama dengan Git): keempat jenis soal dalam satu paket.
+- `examples/packs/kerangka-html/pack.json` (Kerangka Halaman HTML): `order-steps` saja, dengan `layout` `list` dan `inline`, `indent`, satu grup `same`, dan langkah `extra`.
+- `examples/packs/pilah-css/pack.json` (Memilah Aturan CSS): `sort-bins` saja, dengan dua dan tiga wadah, `hint`, dan `sample`.
+- `examples/packs/metode-array/pack.json` (Metode Array JavaScript): `match-pairs` saja, dengan kartu pengecoh dan `intro` berisi kode.
+- `examples/packs/cari-salah-python/pack.json` (Cari yang Salah di Python): `click-the-line` saja, dengan satu atau dua baris salah, `decoys`, dan `tell_count`.
 
 ### Cara tema dan paket masuk ke aplikasi
 
@@ -43,7 +62,7 @@ This repository is where the community makes themes and practice packs for Hyper
 
 - `themes/<slug>/theme.json`: accepted themes.
 - `packs/<slug>/pack.json`: accepted practice packs.
-- `examples/teh-hijau/theme.json` and `examples/packs/git-dasar/pack.json`: a complete sample theme and a complete sample pack. The `examples/` folder is never published.
+- `examples/`: complete sample themes and packs (see [Examples](#examples)). The `examples/` folder is never published.
 - `schemas/theme.schema.json` and `schemas/pack.schema.json`: JSON Schemas for editors, so keys and formats are checked as you type.
 - `tools/`: zero-dependency checkers (Node 22): theme and pack validation, the contrast rules and the content hash.
 - `tests/`: tests for those tools (`node --test`).
@@ -52,6 +71,25 @@ This repository is where the community makes themes and practice packs for Hyper
 ### Practice packs
 
 A pack is a short set of 3 to 30 practice puzzles in four puzzle kinds the app already has: put steps in order (`order-steps`), sort into bins (`sort-bins`), match pairs (`match-pairs`) and tap the wrong line (`click-the-line`). The app grades them in the browser with its own puzzle engine, from the contents of `pack.json` alone. No code from a pack runs. Progress is kept on the learner's device, not on their account, and a pack gives no XP, coins or badges.
+
+### Examples
+
+Copy the sample closest to what you want to make. Every one passes every rule, and its content hash is pinned in `tests/examples.test.mjs`.
+
+Themes:
+
+- `examples/teh-hijau/theme.json` (Green Tea): calm matcha green on cream paper.
+- `examples/pasir/theme.json` (Sand): a warm light theme, sand paper with a terracotta accent, and a coffee brown night.
+- `examples/kontras-tinggi/theme.json` (High Contrast): black on white and white on black, with firm lines. Text `f1` to `f4` is at least 10:1 on every ground.
+- `examples/kabut/theme.json` (Mist): muted slate grey and sage green, for those who like quiet colours.
+
+Packs, each for beginners:
+
+- `examples/packs/git-dasar/pack.json` (First Steps with Git): all four kinds in one pack.
+- `examples/packs/kerangka-html/pack.json` (The Skeleton of an HTML Page): `order-steps` only, with `layout` `list` and `inline`, `indent`, one `same` group and `extra` steps.
+- `examples/packs/pilah-css/pack.json` (Sorting CSS Rules): `sort-bins` only, with two and three bins, `hint` and `sample`.
+- `examples/packs/metode-array/pack.json` (JavaScript Array Methods): `match-pairs` only, with decoy cards and an `intro` holding code.
+- `examples/packs/cari-salah-python/pack.json` (Spot the Mistake in Python): `click-the-line` only, with one or two wrong lines, `decoys` and `tell_count`.
 
 ### How a theme or a pack reaches the app
 
