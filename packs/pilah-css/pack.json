@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "slug": "pilah-css",
+  "title": {
+    "id": "Memilah Aturan CSS",
+    "en": "Sorting CSS Rules"
+  },
+  "description": {
+    "id": "Pilah properti, satuan, dan selektor CSS ke kelompoknya. Untuk pemula yang sudah pernah menulis beberapa baris CSS.",
+    "en": "Sort CSS properties, units and selectors into their groups. For beginners who have written a few lines of CSS."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "css",
+  "items": [
+    {
+      "id": "letak-atau-warna",
+      "brief": {
+        "id": "Sebagian properti CSS mengatur tata letak: ukuran, jarak, dan posisi kotak. Sebagian lagi mengatur warna dan huruf. Masukkan tiap baris ke wadah yang pas.",
+        "en": "Some CSS properties set the layout: the size, spacing and position of boxes. Others set colour and type. Put each line in the bin that fits."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "tata-letak",
+            "label": { "id": "Tata letak", "en": "Layout" },
+            "hint": { "id": "ukuran, jarak, dan posisi kotak", "en": "the size, spacing and position of boxes" }
+          },
+          {
+            "id": "warna-huruf",
+            "label": { "id": "Warna dan huruf", "en": "Colour and type" },
+            "hint": { "id": "warna teks, warna latar, dan gaya huruf", "en": "text colour, background colour and font style" }
+          }
+        ],
+        "items": [
+          {
+            "id": "display-flex",
+            "text": "display: flex;",
+            "bin": "tata-letak",
+            "why": { "id": "display: flex menyusun anak-anak elemen dalam satu baris atau kolom. Itu mengatur posisi.", "en": "display: flex lines up an element's children in a row or a column. That sets position." }
+          },
+          {
+            "id": "margin",
+            "text": "margin: 16px;",
+            "bin": "tata-letak",
+            "why": { "id": "margin memberi jarak di luar kotak, jadi kotak di sekitarnya ikut bergeser.", "en": "margin adds space outside the box, so the boxes around it move." }
+          },
+          {
+            "id": "padding",
+            "text": "padding: 8px;",
+            "bin": "tata-letak",
+            "why": { "id": "padding memberi jarak di dalam kotak, antara tepi dan isinya, jadi isinya bergeser menjauh dari tepi.", "en": "padding adds space inside the box, between its edge and its content, so the content moves away from the edge." }
+          },
+          {
+            "id": "width",
+            "text": "width: 240px;",
+            "bin": "tata-letak",
+            "why": { "id": "width mengatur lebar kotak.", "en": "width sets how wide the box is." }
+          },
+          {
+            "id": "color",
+            "text": "color: navy;",
+            "bin": "warna-huruf",
+            "why": { "id": "color mengubah warna teks, bukan warna latar.", "en": "color changes the text colour, not the background." }
+          },
+          {
+            "id": "background-color",
+            "text": "background-color: lightyellow;",
+            "bin": "warna-huruf",
+            "why": { "id": "background-color mewarnai latar di belakang isi elemen. Enggak ada yang bergeser.", "en": "background-color paints the background behind the element's content. Nothing moves." }
+          },
+          {
+            "id": "font-weight",
+            "text": "font-weight: bold;",
+            "bin": "warna-huruf",
+            "why": { "id": "font-weight mengatur tebal tipisnya huruf.", "en": "font-weight sets how thick or thin the letters are." }
+          },
+          {
+            "id": "text-decoration",
+            "text": "text-decoration: underline;",
+            "bin": "warna-huruf",
+            "why": { "id": "text-decoration: underline memberi garis bawah pada teks.", "en": "text-decoration: underline draws a line under the text." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "satuan-ukuran",
+      "brief": {
+        "id": "Ada satuan yang ukurannya selalu tetap, ada juga yang ukurannya mengikuti hal lain, misalnya ukuran huruf atau lebar layar. Masukkan tiap nilai ke wadah yang pas. Setiap kali main, kamu mendapat empat nilai acak.",
+        "en": "Some units always stay the same size; others follow something else, such as the font size or the screen width. Put each value in the bin that fits. Each round gives you four values at random."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "sample": 4,
+        "bins": [
+          {
+            "id": "tetap",
+            "label": { "id": "Ukuran tetap", "en": "Fixed size" },
+            "hint": { "id": "sama di mana pun dipakai", "en": "the same wherever it is used" }
+          },
+          {
+            "id": "mengikuti",
+            "label": { "id": "Mengikuti hal lain", "en": "Follows something else" },
+            "hint": { "id": "ukuran huruf, induk, atau layar", "en": "the font size, the parent or the screen" }
+          }
+        ],
+        "items": [
+          {
+            "id": "px",
+            "text": "16px",
+            "bin": "tetap",
+            "why": { "id": "px adalah satuan tetap. 16px tetap 16px, apa pun ukuran huruf atau layarnya.", "en": "px is a fixed unit. 16px stays 16px, whatever the font size or the screen." }
+          },
+          {
+            "id": "pt",
+            "text": "12pt",
+            "bin": "tetap",
+            "why": { "id": "pt (point) juga satuan tetap, biasanya dipakai untuk halaman cetak.", "en": "pt (point) is a fixed unit too, mostly used for printed pages." }
+          },
+          {
+            "id": "rem",
+            "text": "2rem",
+            "bin": "mengikuti",
+            "why": { "id": "rem mengikuti ukuran huruf elemen html. Kalau ukuran itu 16px, 2rem menjadi 32px.", "en": "rem follows the font size of the html element. When that size is 16px, 2rem is 32px." }
+          },
+          {
+            "id": "em",
+            "text": "1.5em",
+            "bin": "mengikuti",
+            "why": { "id": "em mengikuti ukuran huruf elemen itu sendiri, atau induknya kalau dipakai di font-size.", "en": "em follows the element's own font size, or its parent's when used in font-size." }
+          },
+          {
+            "id": "persen",
+            "text": "50%",
+            "bin": "mengikuti",
+            "why": { "id": "Persen dihitung dari ukuran lain. Untuk width, 50% berarti setengah lebar induknya.", "en": "A percentage is worked out from another size. For width, 50% means half the parent's width." }
+          },
+          {
+            "id": "vw",
+            "text": "100vw",
+            "bin": "mengikuti",
+            "why": { "id": "vw mengikuti lebar layar. 100vw selebar layar, 50vw setengahnya.", "en": "vw follows the screen width. 100vw is as wide as the screen, 50vw is half of it." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "jenis-selektor",
+      "brief": {
+        "id": "Selektor CSS menentukan elemen mana yang kena aturan. Masukkan tiap selektor ke jenisnya: nama tag, class, atau id.",
+        "en": "A CSS selector picks which elements a rule applies to. Put each selector under its kind: a tag name, a class or an id."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "tag",
+            "label": { "id": "Nama tag", "en": "Tag name" },
+            "hint": { "id": "tanpa tanda di depannya", "en": "no sign in front" }
+          },
+          {
+            "id": "class",
+            "label": "Class",
+            "hint": { "id": "diawali titik", "en": "starts with a dot" }
+          },
+          {
+            "id": "id",
+            "label": "Id",
+            "hint": { "id": "diawali tanda pagar", "en": "starts with a hash sign" }
+          }
+        ],
+        "items": [
+          {
+            "id": "sel-p",
+            "text": "p",
+            "bin": "tag",
+            "why": { "id": "p tanpa tanda apa pun memilih semua paragraf di halaman.", "en": "p with no sign picks every paragraph on the page." }
+          },
+          {
+            "id": "sel-h1",
+            "text": "h1",
+            "bin": "tag",
+            "why": { "id": "h1 memilih semua judul tingkat satu.", "en": "h1 picks every top-level heading." }
+          },
+          {
+            "id": "sel-tombol",
+            "text": ".tombol",
+            "bin": "class",
+            "why": { "id": "Titik di depan berarti class. .tombol memilih setiap elemen dengan class=\"tombol\".", "en": "A dot in front means a class. .tombol picks every element with class=\"tombol\"." }
+          },
+          {
+            "id": "sel-kartu",
+            "text": ".kartu-besar",
+            "bin": "class",
+            "why": { "id": "Nama class boleh memakai tanda hubung. Titik di depannya tetap menandai class.", "en": "A class name may hold hyphens. The dot in front still marks a class." }
+          },
+          {
+            "id": "sel-menu",
+            "text": "#menu",
+            "bin": "id",
+            "why": { "id": "Tanda pagar berarti id. #menu memilih elemen dengan id=\"menu\".", "en": "A hash sign means an id. #menu picks the element with id=\"menu\"." }
+          },
+          {
+            "id": "sel-kaki",
+            "text": "#kaki-halaman",
+            "bin": "id",
+            "why": { "id": "Nama id boleh memakai tanda hubung juga. Bedanya dengan class: satu id hanya untuk satu elemen di setiap halaman.", "en": "An id name may hold hyphens too. Unlike a class, an id belongs to one element only on each page." }
+          }
+        ]
+      }
+    }
+  ]
+}

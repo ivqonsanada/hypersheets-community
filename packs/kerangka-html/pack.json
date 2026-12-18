@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "slug": "kerangka-html",
+  "title": {
+    "id": "Kerangka Halaman HTML",
+    "en": "The Skeleton of an HTML Page"
+  },
+  "description": {
+    "id": "Susun tag HTML dalam urutan yang benar: kerangka halaman, daftar tanpa nomor, dan satu tautan. Untuk pemula yang baru kenal tag.",
+    "en": "Put HTML tags in the right order: a page skeleton, a list without numbers and one link. For beginners who have just met tags."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "html",
+  "items": [
+    {
+      "id": "kerangka-halaman",
+      "brief": {
+        "id": "Susun kerangka halaman HTML yang paling sederhana. Tab browsernya bertuliskan Halo, dan halamannya menampilkan satu judul besar. Ada satu baris yang enggak dibutuhkan, jadi tinggalkan saja.",
+        "en": "Put together the simplest HTML page skeleton. The browser tab reads Halo, and the page shows one big heading. One line is not needed, so leave it out."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "list",
+        "language": "html",
+        "steps": [
+          {
+            "id": "doctype",
+            "text": "<!DOCTYPE html>",
+            "why": { "id": "Baris pertama memberi tahu browser bahwa ini dokumen HTML modern. Ia berdiri sendiri, di luar tag html.", "en": "The first line tells the browser this is a modern HTML document. It stands alone, outside the html tag." }
+          },
+          {
+            "id": "html-buka",
+            "text": "<html lang=\"id\">",
+            "why": { "id": "Tag html membungkus seluruh halaman. lang=\"id\" memberi tahu browser dan pembaca layar bahwa isinya berbahasa Indonesia.", "en": "The html tag wraps the whole page. lang=\"id\" tells the browser and screen readers that the content is in Indonesian." }
+          },
+          {
+            "id": "head-buka",
+            "text": "<head>",
+            "indent": 1,
+            "why": { "id": "head datang lebih dulu. Isinya keterangan tentang halaman, misalnya judul tab, dan enggak tampil di halaman itu sendiri.", "en": "head comes first. It holds facts about the page, such as the tab title, and is not shown on the page itself." }
+          },
+          {
+            "id": "title",
+            "text": "<title>Halo</title>",
+            "indent": 2,
+            "why": { "id": "title berada di dalam head. Teksnya muncul di tab browser, bukan di halaman.", "en": "title sits inside head. Its text shows in the browser tab, not on the page." }
+          },
+          {
+            "id": "head-tutup",
+            "text": "</head>",
+            "indent": 1,
+            "why": { "id": "head ditutup dulu sebelum body dibuka. Keduanya bersebelahan, enggak saling bertumpuk.", "en": "head is closed before body opens. The two sit side by side; one is never inside the other." }
+          },
+          {
+            "id": "body-buka",
+            "text": "<body>",
+            "indent": 1,
+            "why": { "id": "body berisi semua yang terlihat di halaman.", "en": "body holds everything you can see on the page." }
+          },
+          {
+            "id": "h1",
+            "text": "<h1>Halo, dunia!</h1>",
+            "indent": 2,
+            "why": { "id": "Judul besar adalah isi yang terlihat, jadi tempatnya di dalam body.", "en": "The big heading is visible content, so it goes inside body." }
+          },
+          {
+            "id": "body-tutup",
+            "text": "</body>",
+            "indent": 1,
+            "why": { "id": "Tutup body setelah isinya selesai.", "en": "Close body once its content is done." }
+          },
+          {
+            "id": "html-tutup",
+            "text": "</html>",
+            "why": { "id": "Tag yang dibuka paling awal ditutup paling akhir. html menutup seluruh halaman.", "en": "The tag opened first is closed last. html closes the whole page." }
+          }
+        ],
+        "extra": [
+          {
+            "id": "header",
+            "text": "<header>",
+            "why": { "id": "header berbeda dengan head. header adalah bagian atas yang terlihat di dalam body, dan halaman ini enggak membutuhkannya. Baris penutupnya juga enggak ada.", "en": "header is not head. header is a visible top section inside body, and this page does not need one. Its closing line is not here either." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "daftar-belanja",
+      "brief": {
+        "id": "Buat daftar belanja tanpa nomor, berisi beras, telur, dan gula. Urutan ketiga barang itu bebas. Ada satu baris yang enggak dipakai.",
+        "en": "Make a shopping list without numbers that holds rice, eggs and sugar. The three items may go in any order. One line is not used."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "list",
+        "language": "html",
+        "steps": [
+          {
+            "id": "ul-buka",
+            "text": "<ul>",
+            "why": { "id": "ul (unordered list) membuka daftar tanpa nomor. Setiap barisnya nanti diberi titik bulat.", "en": "ul (unordered list) opens a list without numbers. Each of its lines gets a round bullet." }
+          },
+          {
+            "id": "li-beras",
+            "text": "<li>Beras</li>",
+            "indent": 1,
+            "why": { "id": "Setiap barang adalah satu li (list item) di dalam ul.", "en": "Each item is one li (list item) inside the ul." }
+          },
+          {
+            "id": "li-telur",
+            "text": "<li>Telur</li>",
+            "indent": 1,
+            "why": { "id": "Urutan li bebas di sini, asal semuanya di antara pembuka dan penutup ul.", "en": "The li order is free here, as long as they all sit between the ul's opening and closing tags." }
+          },
+          {
+            "id": "li-gula",
+            "text": "<li>Gula</li>",
+            "indent": 1,
+            "why": { "id": "li yang terakhir tetap di dalam ul, sebelum tag penutupnya.", "en": "The last li still goes inside the ul, before its closing tag." }
+          },
+          {
+            "id": "ul-tutup",
+            "text": "</ul>",
+            "why": { "id": "Tag penutup ul mengakhiri daftar.", "en": "The ul's closing tag ends the list." }
+          }
+        ],
+        "same": [["li-beras", "li-telur", "li-gula"]],
+        "extra": [
+          {
+            "id": "ol-buka",
+            "text": "<ol>",
+            "why": { "id": "ol (ordered list) membuat daftar bernomor 1, 2, 3. Daftar ini harus tanpa nomor, dan tag penutupnya </ul>, jadi pembukanya <ul>.", "en": "ol (ordered list) makes a list numbered 1, 2, 3. This list must have no numbers, and it closes with </ul>, so it has to open with <ul>." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "susun-tautan",
+      "brief": {
+        "id": "Susun potongan ini menjadi satu tautan dengan tulisan Kontak, yang membuka halaman kontak.html. Ada satu potongan yang enggak dipakai.",
+        "en": "Put these pieces together into one link that reads Kontak and opens the page kontak.html. One piece is not used."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "inline",
+        "language": "html",
+        "steps": [
+          {
+            "id": "a-buka",
+            "text": "<a",
+            "why": { "id": "Tautan dibuat dengan tag a (anchor). Tag pembukanya dimulai dengan <a.", "en": "A link is made with the a (anchor) tag. Its opening tag starts with <a." }
+          },
+          {
+            "id": "href",
+            "text": "href=\"kontak.html\"",
+            "why": { "id": "Atribut ditulis di dalam tag pembuka. href menyimpan alamat yang dibuka saat tautan diklik.", "en": "Attributes go inside the opening tag. href holds the address that opens when the link is clicked." }
+          },
+          {
+            "id": "kurung-tutup",
+            "text": ">",
+            "why": { "id": "Tanda > menutup tag pembuka. Setelah itu baru teks yang tampil.", "en": "The > sign ends the opening tag. The visible text comes after it." }
+          },
+          {
+            "id": "teks",
+            "text": "Kontak",
+            "why": { "id": "Teks di antara tag pembuka dan penutup adalah tulisan yang diklik pengunjung.", "en": "The text between the opening and closing tags is what the visitor clicks." }
+          },
+          {
+            "id": "a-tutup",
+            "text": "</a>",
+            "why": { "id": "</a> menutup tautan, jadi teks setelahnya enggak ikut menjadi tautan.", "en": "</a> closes the link, so the text after it is not part of the link." }
+          }
+        ],
+        "extra": [
+          {
+            "id": "src",
+            "text": "src=\"kontak.html\"",
+            "why": { "id": "src dipakai untuk memuat berkas ke dalam halaman, misalnya gambar di tag img. Tautan memakai href.", "en": "src loads a file into the page, such as an image in an img tag. A link uses href." }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,252 @@
+{
+  "schema": 1,
+  "slug": "git-dasar",
+  "title": {
+    "id": "Langkah Pertama dengan Git",
+    "en": "First Steps with Git"
+  },
+  "description": {
+    "id": "Latihan singkat untuk pemula: istilah dasar, commit pertamamu, dan perintah Git yang paling sering dipakai.",
+    "en": "A short practice set for beginners: the basic terms, your first commit, and the Git commands you use most."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "topic": "git",
+  "items": [
+    {
+      "id": "istilah-git",
+      "brief": {
+        "id": "Pasangkan tiap istilah Git dengan artinya. Ada satu arti yang enggak punya pasangan.",
+        "en": "Match each Git term with its meaning. One meaning has no match."
+      },
+      "spec": {
+        "kind": "match-pairs",
+        "left": [
+          { "id": "repositori", "text": { "id": "Repositori", "en": "Repository" } },
+          { "id": "commit", "text": "Commit" },
+          { "id": "staging", "text": "Staging area" },
+          { "id": "branch", "text": "Branch" }
+        ],
+        "right": [
+          { "id": "arti-repositori", "text": { "id": "Folder proyek beserta seluruh riwayat perubahannya", "en": "A project folder together with its whole history of changes" } },
+          { "id": "arti-commit", "text": { "id": "Satu titik simpan di riwayat, lengkap dengan pesannya", "en": "One save point in the history, with its message" } },
+          { "id": "arti-staging", "text": { "id": "Daftar perubahan yang akan ikut di commit berikutnya", "en": "The list of changes that go into the next commit" } },
+          { "id": "arti-branch", "text": { "id": "Jalur kerja terpisah, tempat kamu bisa mencoba sesuatu tanpa mengganggu jalur utama", "en": "A separate line of work, where you can try something without touching the main line" } },
+          { "id": "arti-abaikan", "text": { "id": "Daftar berkas yang sengaja diabaikan Git", "en": "A list of files that Git ignores on purpose" } }
+        ],
+        "pairs": [
+          {
+            "left": "repositori",
+            "right": "arti-repositori",
+            "why": { "id": "Repositori itu proyekmu ditambah folder .git yang menyimpan semua riwayatnya.", "en": "A repository is your project plus the .git folder that keeps all of its history." }
+          },
+          {
+            "left": "commit",
+            "right": "arti-commit",
+            "why": { "id": "Setiap commit menyimpan keadaan berkas pada satu saat, bersama pesan dan nama pembuatnya.", "en": "Each commit saves the state of the files at one moment, along with a message and the name of its author." }
+          },
+          {
+            "left": "staging",
+            "right": "arti-staging",
+            "why": { "id": "Kamu memilih perubahan dengan git add, lalu git commit menyimpan semua yang ada di staging area.", "en": "You pick changes with git add, then git commit saves everything in the staging area." }
+          },
+          {
+            "left": "branch",
+            "right": "arti-branch",
+            "why": { "id": "Dengan branch, kamu bisa mencoba fitur baru dulu, lalu menggabungkannya kalau sudah beres.", "en": "With a branch you can try out a new feature first, then merge it in when it is ready." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "commit-pertama",
+      "brief": {
+        "id": "Git di komputermu sudah siap, dan folder proyekmu berisi dua berkas: halo.txt dan catatan.txt. Susun perintahnya dari awal sampai commit pertamamu muncul di riwayat. Dua perintah enggak dibutuhkan, jadi tinggalkan saja.",
+        "en": "Git is ready on your computer, and your project folder holds two files: halo.txt and catatan.txt. Put the commands in order, from the very start until your first commit shows up in the history. Two commands are not needed, so leave them out."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "list",
+        "language": "bash",
+        "steps": [
+          {
+            "id": "init",
+            "text": "git init",
+            "why": { "id": "Mulai dari sini. Perintah ini membuat repositori Git baru di folder proyekmu, berupa folder tersembunyi bernama .git.", "en": "Start here. This command makes a new Git repository in your project folder, as a hidden folder named .git." }
+          },
+          {
+            "id": "add-halo",
+            "text": "git add halo.txt",
+            "why": { "id": "git add memasukkan berkas ke staging area, yaitu daftar perubahan yang akan ikut di commit berikutnya.", "en": "git add puts a file in the staging area, the list of changes that go into the next commit." }
+          },
+          {
+            "id": "add-catatan",
+            "text": "git add catatan.txt",
+            "why": { "id": "Berkas kedua juga perlu di-add. Urutan dua perintah add ini bebas, asal keduanya sebelum commit.", "en": "The second file needs adding too. These two add commands can go in either order, as long as both come before the commit." }
+          },
+          {
+            "id": "commit",
+            "text": "git commit -m \"Commit pertama\"",
+            "why": { "id": "commit menyimpan isi staging area sebagai satu titik di riwayat. Pesan setelah -m menjelaskan isi perubahannya.", "en": "commit saves what is in the staging area as one point in the history. The message after -m says what changed." }
+          },
+          {
+            "id": "log",
+            "text": "git log",
+            "why": { "id": "Terakhir, git log menampilkan riwayat commit. Commit pertamamu ada di sana.", "en": "Last, git log shows the commit history. Your first commit is there." }
+          }
+        ],
+        "same": [["add-halo", "add-catatan"]],
+        "extra": [
+          {
+            "id": "push",
+            "text": "git push",
+            "why": { "id": "Belum perlu. Repositori baru ini belum terhubung ke remote, jadi belum ada tujuan untuk push.", "en": "Not needed yet. This new repository is not linked to a remote, so there is nowhere to push to." }
+          },
+          {
+            "id": "clone",
+            "text": "git clone",
+            "why": { "id": "clone menyalin repositori yang sudah ada dari tempat lain. Di sini kamu membuat repositori baru, jadi clone enggak dibutuhkan.", "en": "clone copies a repository that already exists somewhere else. Here you are making a new one, so clone is not needed." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "susun-perintah-commit",
+      "brief": {
+        "id": "Susun potongan-potongan ini menjadi satu perintah yang menyimpan isi staging area sebagai commit, dengan pesan Tambah halo.txt. Ada satu potongan yang enggak dipakai.",
+        "en": "Put these pieces together into one command that saves what is in the staging area as a commit, with the message Tambah halo.txt. One piece is not used."
+      },
+      "spec": {
+        "kind": "order-steps",
+        "layout": "inline",
+        "language": "bash",
+        "steps": [
+          {
+            "id": "git",
+            "text": "git",
+            "why": { "id": "Setiap perintah Git dimulai dengan kata git.", "en": "Every Git command starts with the word git." }
+          },
+          {
+            "id": "commit",
+            "text": "commit",
+            "why": { "id": "Lalu nama perintahnya: commit, untuk menyimpan isi staging area.", "en": "Then the name of the command: commit, to save what is in the staging area." }
+          },
+          {
+            "id": "pilihan-m",
+            "text": "-m",
+            "why": { "id": "-m artinya pesan (message) langsung ditulis di perintah ini, jadi Git enggak membuka editor.", "en": "-m means the message is written right in this command, so Git does not open an editor." }
+          },
+          {
+            "id": "pesan",
+            "text": "\"Tambah halo.txt\"",
+            "why": { "id": "Pesannya datang tepat setelah -m, di dalam tanda kutip karena ada spasinya.", "en": "The message comes right after -m, inside quotes because it has a space in it." }
+          }
+        ],
+        "extra": [
+          {
+            "id": "add",
+            "text": "add",
+            "why": { "id": "add memasukkan berkas ke staging area. Perintah yang membuat commit adalah commit.", "en": "add puts files in the staging area. The command that makes a commit is commit." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lihat-atau-ubah",
+      "brief": {
+        "id": "Sebagian perintah Git cuma menampilkan keadaan, sebagian lagi mengubah sesuatu. Masukkan tiap perintah ke wadah yang pas.",
+        "en": "Some Git commands only show you how things stand; others change something. Put each command in the bin that fits."
+      },
+      "spec": {
+        "kind": "sort-bins",
+        "bins": [
+          {
+            "id": "lihat",
+            "label": { "id": "Cuma menampilkan", "en": "Only shows" },
+            "hint": { "id": "enggak mengubah berkas, staging area, atau riwayat", "en": "does not change the files, the staging area or the history" }
+          },
+          {
+            "id": "ubah",
+            "label": { "id": "Mengubah sesuatu", "en": "Changes something" },
+            "hint": { "id": "staging area, riwayat, atau folder .git", "en": "the staging area, the history or the .git folder" }
+          }
+        ],
+        "items": [
+          {
+            "id": "status",
+            "text": "git status",
+            "bin": "lihat",
+            "why": { "id": "Menampilkan berkas mana yang berubah dan mana yang sudah di-stage.", "en": "Shows which files changed and which are already staged." }
+          },
+          {
+            "id": "log",
+            "text": "git log",
+            "bin": "lihat",
+            "why": { "id": "Menampilkan riwayat commit, mulai dari yang terbaru.", "en": "Shows the commit history, newest first." }
+          },
+          {
+            "id": "diff",
+            "text": "git diff",
+            "bin": "lihat",
+            "why": { "id": "Menampilkan baris yang berubah tapi belum di-stage.", "en": "Shows the lines that changed but are not staged yet." }
+          },
+          {
+            "id": "add",
+            "text": "git add halo.txt",
+            "bin": "ubah",
+            "why": { "id": "Memasukkan halo.txt ke staging area, jadi isi staging area berubah.", "en": "Puts halo.txt in the staging area, so what the staging area holds changes." }
+          },
+          {
+            "id": "commit",
+            "text": "git commit -m \"Perbaiki salam\"",
+            "bin": "ubah",
+            "why": { "id": "Membuat commit baru, jadi riwayat bertambah satu titik.", "en": "Makes a new commit, so the history grows by one point." }
+          },
+          {
+            "id": "init",
+            "text": "git init",
+            "bin": "ubah",
+            "why": { "id": "Membuat folder .git, tempat Git menyimpan seluruh riwayat.", "en": "Makes the .git folder, where Git keeps the whole history." }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cari-yang-salah",
+      "brief": {
+        "id": "Kamu mengubah halo.txt di folder proyek-saya dan ingin menyimpannya sebagai commit. Ada baris yang salah tulis. Ketuk setiap baris yang salah.",
+        "en": "You changed halo.txt in the proyek-saya folder and want to save it as a commit. Some lines are written wrong. Tap every wrong line."
+      },
+      "spec": {
+        "kind": "click-the-line",
+        "language": "bash",
+        "lines": [
+          "cd proyek-saya",
+          "git status",
+          "git add halo.text",
+          "git commit \"Perbaiki salam\"",
+          "git log --oneline"
+        ],
+        "wrong": [
+          {
+            "line": 2,
+            "why": { "id": "Nama berkasnya salah ketik: halo.text, padahal berkasnya halo.txt. Git menolak perintah ini karena berkas itu enggak ada.", "en": "The file name has a typo: halo.text, but the file is halo.txt. Git refuses the command because that file does not exist." }
+          },
+          {
+            "line": 3,
+            "why": { "id": "Pesan commit harus didahului -m. Tanpa -m, Git mengira teks itu nama berkas, lalu menolaknya. Yang benar: git commit -m \"Perbaiki salam\".", "en": "A commit message needs -m in front of it. Without -m, Git takes the text for a file name and refuses it. The right line: git commit -m \"Perbaiki salam\"." }
+          }
+        ],
+        "decoys": [
+          {
+            "line": 4,
+            "why": { "id": "Baris ini benar. --oneline menampilkan setiap commit dalam satu baris pendek.", "en": "This line is right. --oneline shows each commit on one short line." }
+          }
+        ],
+        "tell_count": true
+      }
+    }
+  ]
+}
