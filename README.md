@@ -10,7 +10,7 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 
 - `themes/<slug>/theme.json`: tema yang sudah diterima.
 - `packs/<slug>/pack.json`: paket latihan yang sudah diterima.
-- `examples/`: contoh tema dan paket yang lengkap (lihat [Contoh](#contoh)). Folder `examples/` enggak pernah diterbitkan.
+- `examples/`: contoh tema dan paket yang lengkap (lihat [Contoh](#contoh)). Gambar pratinjaunya ada di `examples/previews/`. Folder `examples/` enggak pernah diterbitkan.
 - `schemas/theme.schema.json` dan `schemas/pack.schema.json`: JSON Schema untuk editor, supaya kunci dan formatnya langsung dicek saat kamu mengetik.
 - `tools/`: alat pengecek tanpa dependensi (Node 22): validasi tema dan paket, aturan kontras, dan hash isi.
 - `tests/`: tes untuk alat-alat itu (`node --test`).
@@ -39,6 +39,32 @@ Paket, masing-masing untuk pemula:
 - `examples/packs/metode-array/pack.json` (Metode Array JavaScript): `match-pairs` saja, dengan kartu pengecoh dan `intro` berisi kode.
 - `examples/packs/cari-salah-python/pack.json` (Cari yang Salah di Python): `click-the-line` saja, dengan satu atau dua baris salah, `decoys`, dan `tell_count`.
 
+### Pratinjau
+
+Begini tampilannya di aplikasi. Semua gambar diambil di halaman paket latihan (`/komunitas/paket`).
+
+Tema mengganti warna latar halaman, kartu, garis, teks, dan tombol utama. Logo dan garis oranye di menu tetap, karena tema hanya mengganti warna. Di tiap gambar, baris atas mode terang dan baris bawah mode gelap.
+
+| Bawaan (tanpa tema) | Teh Hijau |
+|---|---|
+| ![Tampilan bawaan]($examples/previews/theme-default.png) | ![Teh Hijau]($examples/previews/theme-teh-hijau.png) |
+| **Pasir** | **Kontras Tinggi** |
+| ![Pasir]($examples/previews/theme-pasir.png) | ![Kontras Tinggi]($examples/previews/theme-kontras-tinggi.png) |
+| **Kabut** | |
+| ![Kabut]($examples/previews/theme-kabut.png) | |
+
+Paket memakai papan soal milik aplikasi sendiri. Satu jenis soal per gambar:
+
+| Mengetuk baris yang salah (`click-the-line`) | Memasangkan (`match-pairs`) |
+|---|---|
+| ![click-the-line]($examples/previews/pack-click-the-line.png) | ![match-pairs]($examples/previews/pack-match-pairs.png) |
+| **Menyusun urutan (`order-steps`)** | **Memilah ke wadah (`sort-bins`)** |
+| ![order-steps]($examples/previews/pack-order-steps.png) | ![sort-bins]($examples/previews/pack-sort-bins.png) |
+
+Setelah menekan Periksa, pelajar melihat tanda mana yang tepat dan mana yang belum, beserta penjelasan yang kamu tulis di paket:
+
+![Setelah Periksa]($examples/previews/pack-checked.png)
+
 ### Cara tema dan paket masuk ke aplikasi
 
 1. Kamu membuka pull request yang mengubah satu folder saja, di `themes/` atau di `packs/`.
@@ -62,7 +88,7 @@ This repository is where the community makes themes and practice packs for Hyper
 
 - `themes/<slug>/theme.json`: accepted themes.
 - `packs/<slug>/pack.json`: accepted practice packs.
-- `examples/`: complete sample themes and packs (see [Examples](#examples)). The `examples/` folder is never published.
+- `examples/`: complete sample themes and packs (see [Examples](#examples)). The preview pictures are in `examples/previews/`. The `examples/` folder is never published.
 - `schemas/theme.schema.json` and `schemas/pack.schema.json`: JSON Schemas for editors, so keys and formats are checked as you type.
 - `tools/`: zero-dependency checkers (Node 22): theme and pack validation, the contrast rules and the content hash.
 - `tests/`: tests for those tools (`node --test`).
@@ -90,6 +116,32 @@ Packs, each for beginners:
 - `examples/packs/pilah-css/pack.json` (Sorting CSS Rules): `sort-bins` only, with two and three bins, `hint` and `sample`.
 - `examples/packs/metode-array/pack.json` (JavaScript Array Methods): `match-pairs` only, with decoy cards and an `intro` holding code.
 - `examples/packs/cari-salah-python/pack.json` (Spot the Mistake in Python): `click-the-line` only, with one or two wrong lines, `decoys` and `tell_count`.
+
+### Preview
+
+This is how they look in the app. Every picture was taken on the practice pack page (`/komunitas/paket`).
+
+A theme changes the page background, cards, lines, text and the main button. The logo and the orange underline in the menu stay, since a theme only changes colours. In each picture the top row is light mode and the bottom row is dark mode.
+
+| Default (no theme) | Teh Hijau |
+|---|---|
+| ![The default look]($examples/previews/theme-default.png) | ![Teh Hijau]($examples/previews/theme-teh-hijau.png) |
+| **Pasir** | **Kontras Tinggi** |
+| ![Pasir]($examples/previews/theme-pasir.png) | ![Kontras Tinggi]($examples/previews/theme-kontras-tinggi.png) |
+| **Kabut** | |
+| ![Kabut]($examples/previews/theme-kabut.png) | |
+
+Packs play on the app's own puzzle boards. One puzzle kind per picture:
+
+| Tap the wrong line (`click-the-line`) | Match pairs (`match-pairs`) |
+|---|---|
+| ![click-the-line]($examples/previews/pack-click-the-line.png) | ![match-pairs]($examples/previews/pack-match-pairs.png) |
+| **Put steps in order (`order-steps`)** | **Sort into bins (`sort-bins`)** |
+| ![order-steps]($examples/previews/pack-order-steps.png) | ![sort-bins]($examples/previews/pack-sort-bins.png) |
+
+After pressing Periksa (Check), the learner sees which marks are right and which are not, with the explanations you wrote in the pack:
+
+![After Periksa]($examples/previews/pack-checked.png)
 
 ### How a theme or a pack reaches the app
 
