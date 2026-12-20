@@ -28,7 +28,7 @@ const PACKS = {
 };
 
 test('every sample theme and pack folder is pinned here', () => {
-  assert.deepEqual(readdirSync(root).filter((f) => f !== 'packs').sort(), Object.keys(THEMES).sort());
+  assert.deepEqual(readdirSync(root).filter((f) => f !== 'packs' && f !== 'previews').sort(), Object.keys(THEMES).sort());
   assert.deepEqual(readdirSync(packs).sort(), Object.keys(PACKS).sort());
 });
 
