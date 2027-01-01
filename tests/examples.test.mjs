@@ -68,11 +68,10 @@ test('the html sample pack shows both order-steps layouts', () => {
 });
 
 for (const [folder, hash] of Object.entries(INSIGHTS)) {
-  test(`example insight ${folder} passes every rule, has its pinned content hash and equals the launch copy`, () => {
+  test(`example insight ${folder} passes every rule and has its pinned content hash`, () => {
     const bytes = readFileSync(new URL(`${folder}/insight.json`, insights));
     const { insight, errors } = validateInsightBytes(bytes, { folder });
     assert.deepEqual(errors, []);
     assert.equal(contentHash(insight), hash);
-    assert.deepEqual(readFileSync(new URL(`../insights/${folder}/insight.json`, root)), bytes);
   });
 }

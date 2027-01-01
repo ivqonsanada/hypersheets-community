@@ -83,7 +83,7 @@ Langkah lengkapnya ada di [CONTRIBUTING.md](CONTRIBUTING.md). Laporan celah keam
 
 ### Lisensi
 
-Alat, skema, dan workflow memakai lisensi MIT ([LICENSE](LICENSE)). Setiap tema di `themes/`, setiap paket di `packs/`, dan setiap insight di `insights/` memakai CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md), [insights/LICENSE.md](insights/LICENSE.md)).
+Alat, skema, dan workflow memakai lisensi MIT ([LICENSE](LICENSE)). Setiap tema di `themes/`, setiap paket di `packs/`, dan setiap insight di `insights/` memakai CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md)).
 
 ## English
 
@@ -166,4 +166,4 @@ The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SEC
 
 ### Licence
 
-The tools, schemas and workflows are under the MIT licence ([LICENSE](LICENSE)). Every theme in `themes/`, every pack in `packs/` and every insight in `insights/` is under CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md), [insights/LICENSE.md](insights/LICENSE.md)).
+The tools, schemas and workflows are under the MIT licence ([LICENSE](LICENSE)). Every theme in `themes/`, every pack in `packs/` and every insight in `insights/` is under CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md)).

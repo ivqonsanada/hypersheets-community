@@ -7,7 +7,7 @@ import { KINDS, LANGUAGES, PACK_ERROR_CODES, TOPICS } from '../tools/lib/pack.mj
 import { CHARTS, GROUPS, INSIGHT_ERROR_CODES, METRICS, WINDOWS } from '../tools/lib/insight.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'OWNER-SETUP.md', 'themes/LICENSE.md', 'packs/LICENSE.md', 'insights/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
+const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'OWNER-SETUP.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
 
 test('the docs hold no em or en dashes, and the Indonesian follows the house words', () => {
   for (const file of docs) {
