@@ -35,7 +35,20 @@ Settings, Actions, General.
 - Approve the workflow run of an outside PR only after reading its diff.
 - A PR from a contributor changes one folder in `themes/` or `packs/` and nothing else. Any repository file in it (`tools/`, `schemas/`, `tests/`, `examples/`, the docs, `.github/`) gets the loud OWNER REVIEW NEEDED notice; such a change comes from the owner, or from an issue the owner agreed to.
 
-## 4. Also
+## 4. Claude's review of pull requests
+
+`claude-review.yml` sends each pull request to Claude once `check` has passed, and leaves one comment with what Claude noticed. It is advice: it is not a required check, it approves nothing, and every merge still needs your own reading. A scan can miss things, and a pull request can hold text written to mislead it.
+
+It runs the copy of the workflow on `main`, reads the pull request through the API as text, and never runs anything from it. The job that holds the key cannot write, and the job that comments has no key. Until the key is there, it only leaves a warning in the run.
+
+1. In the Claude Console, make a workspace for this repository only, give it a monthly spend limit, and create an API key in it.
+2. On GitHub: Settings, Environments, New environment, named `claude-review`. Under Deployment branches and tags choose **Selected branches and tags** and add `main`, so that no other branch can use the key. Leave the required reviewers empty, or every review waits for a click.
+3. In that environment, add an environment secret named `ANTHROPIC_API_KEY` with the key. Do not add it as a repository secret: a workflow on any branch here could read that.
+4. To try it, or to review a pull request whose `check` fails: Actions, claude-review, Run workflow, branch `main`, and the pull request's number.
+
+Do not add `claude-review` to the required status checks. To turn it off, disable the workflow in the Actions tab or remove the key.
+
+## 5. Also
 
 - Settings, Code security: turn on **Private vulnerability reporting**. `SECURITY.md` sends reports there.
 - Keep `.github/CODEOWNERS` naming the owner on the `*` line. CI reads the owner from that line on the base branch for the authorship rule.
