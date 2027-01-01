@@ -244,7 +244,7 @@ CI juga mendaftar nama situs sosial (`linktr.ee`, `instagram.com`, `tiktok.com`,
 
 ### Review dan penarikan
 
-Pemilik Hyper Sheets membaca setiap PR. Merge belum berarti terbit: Hyper Sheets menerbitkan tema dan paket dari sisinya sendiri. Yang sudah terbit bisa ditarik, misalnya karena laporan dari pengguna. Menghapus foldernya dari repositori enggak menarik yang sudah terbit.
+Pemilik Hyper Sheets membaca setiap PR. Setelah pengecekan CI lolos, isi PR-mu juga dikirim ke Claude, AI buatan Anthropic, yang menulis catatan di komentar. Catatan itu cuma masukan dan bisa keliru; yang memutuskan tetap pemilik. Merge belum berarti terbit: Hyper Sheets menerbitkan tema dan paket dari sisinya sendiri. Yang sudah terbit bisa ditarik, misalnya karena laporan dari pengguna. Menghapus foldernya dari repositori enggak menarik yang sudah terbit.
 
 ## English
 
@@ -406,4 +406,4 @@ CI also lists social host names (`linktr.ee`, `instagram.com`, `tiktok.com`, `x.
 
 ### Review and withdrawal
 
-The Hyper Sheets owner reviews every PR. A merge is not a release: Hyper Sheets publishes themes and packs from its own side. Anything published can be withdrawn, for example after a user report. Deleting its folder from this repository does not withdraw it.
+The Hyper Sheets owner reviews every PR. Once the CI checks pass, the content of your PR is also sent to Claude, an AI by Anthropic, which leaves notes in a comment. Those notes are only advice and can be wrong; the owner decides. A merge is not a release: Hyper Sheets publishes themes and packs from its own side. Anything published can be withdrawn, for example after a user report. Deleting its folder from this repository does not withdraw it.

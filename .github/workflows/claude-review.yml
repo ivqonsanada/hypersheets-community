@@ -1,0 +1,100 @@
+# Claude reads each pull request and leaves one comment for the owner. Advice
+# only: it is not a required check, it approves nothing, and the owner still
+# reads and merges.
+#
+# It starts after `check` passes, on workflow_run, so GitHub always runs the
+# copy of this file on main, never the pull request's. The pull request is read
+# through the API as text. Nothing from it is checked out, installed or run.
+#
+# Two jobs, so that no job holds both the key and a token that can write:
+#   review   has the Anthropic key and a read-only token
+#   comment  has a token that can comment, and no key
+#
+# Never add a checkout of the pull request here, and never switch this to
+# pull_request_target. The key's setup is in OWNER-SETUP.md.
+name: claude-review
+
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Pull request number
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-review-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch || inputs.pr }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Holds ANTHROPIC_API_KEY, for runs on main only (OWNER-SETUP.md).
+    environment: claude-review
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      review: ${{ steps.review.outputs.review }}
+    steps:
+      - name: Check out main (never the pull request)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      # A branch name is chosen by the contributor: it goes in through the
+      # environment, never pasted into the shell line.
+      - name: Ask Claude
+        id: review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node tools/claude-review.mjs review
+
+  comment:
+    needs: review
+    # Also after a failed review, so that the comment says it did not finish.
+    if: ${{ !cancelled() && needs.review.outputs.review != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out main (never the pull request)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+
+      - name: Write or update the one comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REVIEW: ${{ needs.review.outputs.review }}
+        run: node tools/claude-review.mjs comment
