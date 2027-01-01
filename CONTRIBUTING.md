@@ -222,6 +222,31 @@ Jenis lain belum diterima di skema 1.
 
 Hash paket dihitung dengan cara yang sama seperti hash tema.
 
+### Mod insight (skema 1)
+
+Insight adalah resep untuk satu grafik tentang sebuah kelas, misalnya latihan yang paling sering gagal. Kamu memilih apa yang diukur, Hyper Sheets yang menghitung. Enggak ada kode, SQL, atau data murid di dalam repositori ini, dan kamu sebagai pembuat enggak menerima datanya.
+
+Langkahnya sama seperti tema: salin `examples/insights/latihan-paling-sulit/insight.json` ke `insights/nama-insightmu/insight.json`, lalu jalankan `node tools/validate.mjs insights/nama-insightmu/insight.json`. PR-mu hanya mengubah satu folder di `insights/`, dan folder itu hanya berisi `insight.json`, paling besar 8 KiB.
+
+Semua kunci wajib ada: `schema`, `slug`, `title`, `description`, `author`, `license`, dan empat kunci resep ini. Aturan teks, `slug`, `author.github`, dan `license` sama seperti paket.
+
+| Kunci | Pilihan |
+| --- | --- |
+| `metric` | `runs` (berapa kali latihan dijalankan), `active_students` (murid yang menjalankan latihan), `fail_rate` (persen percobaan yang gagal), `pass_share` (persen murid yang berhasil, dari yang mencoba), `tries_to_pass` (rata-rata percobaan sampai berhasil) |
+| `group_by` | `exercise`, `category`, `week` |
+| `window_days` | `7`, `14`, `28`, `84` |
+| `chart` | `bar`, `line` (hanya untuk `week`) |
+
+Yang dijaga aplikasi, apa pun isi resepnya:
+
+- insight mati sampai pengajar menyalakannya di kelasnya;
+- hanya orang yang memang boleh melihat progres murid di kelas itu yang melihat hasilnya;
+- hasilnya angka per kelompok, tanpa nama murid, dan kelompok dengan kurang dari 10 murid disembunyikan.
+
+Butuh ukuran yang belum ada? Buka issue dan tulis pertanyaan yang ingin kamu jawab. Memakai hasil insight untuk skripsi atau publikasi adalah riset, jadi perlu studi yang terdaftar di Hyper Sheets dan persetujuan peserta.
+
+Kode galat insight: `FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `METRIC`, `GROUP_BY`, `WINDOW`, `CHART`. Artinya ada di awal `tools/lib/insight.mjs`.
+
 ### DCO
 
 Setiap commit wajib punya baris `Signed-off-by: Nama <email>` yang sama dengan nama dan email penulis commit itu. Dengan baris itu kamu menyatakan berhak mengirim karya ini, sesuai Developer Certificate of Origin (https://developercertificate.org/). `git commit -s` menambahkannya. Kalau lupa: `git rebase --signoff main`, lalu push ulang cabangmu.
@@ -232,11 +257,11 @@ Dengan membuka PR, kamu melisensikan tema atau paketmu dengan CC BY 4.0 (lihat [
 
 ### Yang enggak diterima
 
-- PR yang mengubah lebih dari satu folder di `themes/` dan `packs/` (satu tema dan satu paket juga dihitung dua), atau berkas lain di luar `themes/` dan `packs/`.
-- Berkas lain di folder tema selain `theme.json`, atau di folder paket selain `pack.json` (gambar belum didukung di skema 1).
+- PR yang mengubah lebih dari satu folder di `themes/`, `packs/`, dan `insights/` (satu tema dan satu paket juga dihitung dua), atau berkas lain di luar ketiganya.
+- Berkas lain di folder tema selain `theme.json`, di folder paket selain `pack.json`, atau di folder insight selain `insight.json` (gambar belum didukung di skema 1).
 - Mengubah atau menghapus tema atau paket milik orang lain, atau `author.github` yang bukan login GitHub-mu sendiri.
 - Nama berkas atau folder yang berisi karakter kontrol (misalnya baris baru atau tab).
-- Perubahan pada `tools/`, `schemas/`, `.github/` (termasuk template PR), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, berkas `.md` lain di akar repositori, `themes/LICENSE.md`, dan `packs/LICENSE.md`: hanya pemilik repositori yang mengubahnya, dan CI memberi peringatan keras untuk itu. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
+- Perubahan pada `tools/`, `schemas/`, `.github/` (termasuk template PR), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, berkas `.md` lain di akar repositori, `themes/LICENSE.md`, `packs/LICENSE.md`, dan `insights/LICENSE.md`: hanya pemilik repositori yang mengubahnya, dan CI memberi peringatan keras untuk itu. Kalau kamu ingin mengusulkan perubahan di sana, buka issue dulu.
 
 ### Daftar untuk dibaca pemilik
 
@@ -384,6 +409,31 @@ Other kinds are not accepted in schema 1.
 
 A pack's hash is computed the same way as a theme's.
 
+### Insight mods (schema 1)
+
+An insight is a recipe for one chart about a class, for example the exercises that fail most often. You choose what is measured, Hyper Sheets computes it. There is no code, no SQL and no student data in this repository, and as the author you do not receive the data.
+
+The steps are the same as for a theme: copy `examples/insights/latihan-paling-sulit/insight.json` to `insights/your-insight/insight.json`, then run `node tools/validate.mjs insights/your-insight/insight.json`. Your PR changes one folder in `insights/` only, and that folder holds only `insight.json`, at most 8 KiB.
+
+Every key is required: `schema`, `slug`, `title`, `description`, `author`, `license` and the four recipe keys below. The rules for texts, `slug`, `author.github` and `license` are those of packs.
+
+| Key | Choices |
+| --- | --- |
+| `metric` | `runs` (how many times exercises were run), `active_students` (students who ran an exercise), `fail_rate` (percent of runs that failed), `pass_share` (percent of students who passed, of those who tried), `tries_to_pass` (average runs until the first pass) |
+| `group_by` | `exercise`, `category`, `week` |
+| `window_days` | `7`, `14`, `28`, `84` |
+| `chart` | `bar`, `line` (only for `week`) |
+
+What the app guards, whatever the recipe says:
+
+- an insight is off until a teacher turns it on in their class;
+- only people who may already see student progress in that class see the result;
+- the result is numbers per group, without student names, and a group with fewer than 10 students is hidden.
+
+Need a measure that is not there? Open an issue with the question you want to answer. Using an insight's results in a thesis or a publication is research, so it needs a study registered with Hyper Sheets and the consent of its participants.
+
+The error codes are in the Indonesian section above; their meanings are written at the top of `tools/lib/insight.mjs`.
+
 ### DCO
 
 Every commit needs a `Signed-off-by: Name <email>` line that matches the commit's author name and email. With it you certify that you have the right to submit the work, under the Developer Certificate of Origin (https://developercertificate.org/). `git commit -s` adds it. If you forgot: `git rebase --signoff main`, then push your branch again.
@@ -394,11 +444,11 @@ By opening a PR you license your theme or pack under CC BY 4.0 (see [themes/LICE
 
 ### Not accepted
 
-- A PR that changes more than one folder across `themes/` and `packs/` (one theme plus one pack counts as two), or any other file outside `themes/` and `packs/`.
-- Any file in a theme folder other than `theme.json`, or in a pack folder other than `pack.json` (images are not supported in schema 1).
+- A PR that changes more than one folder across `themes/`, `packs/` and `insights/` (one theme plus one pack counts as two), or any other file outside them.
+- Any file in a theme folder other than `theme.json`, in a pack folder other than `pack.json`, or in an insight folder other than `insight.json` (images are not supported in schema 1).
 - Changing or removing someone else's theme or pack, or an `author.github` that is not your own GitHub login.
 - File or folder names holding control characters (a newline or a tab, for example).
-- Changes to `tools/`, `schemas/`, `.github/` (the PR template included), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, any other `.md` file at the root, `themes/LICENSE.md` and `packs/LICENSE.md`: only the repository owner changes those, and CI gives a loud notice for them. To suggest a change there, open an issue first.
+- Changes to `tools/`, `schemas/`, `.github/` (the PR template included), `tests/`, `examples/`, `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, any other `.md` file at the root, `themes/LICENSE.md`, `packs/LICENSE.md` and `insights/LICENSE.md`: only the repository owner changes those, and CI gives a loud notice for them. To suggest a change there, open an issue first.
 
 ### A list for the owner to read
 

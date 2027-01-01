@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { validateThemeBytes } from '../tools/lib/theme.mjs';
 import { KINDS, validatePackBytes } from '../tools/lib/pack.mjs';
+import { validateInsightBytes } from '../tools/lib/insight.mjs';
 import { contentHash } from '../tools/lib/canonical.mjs';
 
 const root = new URL('../examples/', import.meta.url);
 const packs = new URL('packs/', root);
+const insights = new URL('insights/', root);
 
 // Every sample and its pinned content hash. The API's ThemeManifest and
 // PackManifest tests and the app's client checks can use these files and hashes.
@@ -27,9 +29,15 @@ const PACKS = {
   'cari-salah-python': { topic: 'python', kinds: ['click-the-line'], hash: '21c6c42c7872bea920abf1e7a29cd1c9821bc5821d6a1c5c000a6ac24d423028' },
 };
 
-test('every sample theme and pack folder is pinned here', () => {
-  assert.deepEqual(readdirSync(root).filter((f) => f !== 'packs' && f !== 'previews').sort(), Object.keys(THEMES).sort());
+const INSIGHTS = {
+  'latihan-paling-sulit': 'd3cccd454dd5d627e4fd1edf3160dd99f8553ae581d8b615937958dc73b8f5bd',
+  'murid-aktif-mingguan': '9c2527f9cc972d06864ab3bf5cc690bf2dfee2a4ca26c493962d4c81d6ee7051',
+};
+
+test('every sample theme, pack and insight folder is pinned here', () => {
+  assert.deepEqual(readdirSync(root).filter((f) => f !== 'packs' && f !== 'insights' && f !== 'previews').sort(), Object.keys(THEMES).sort());
   assert.deepEqual(readdirSync(packs).sort(), Object.keys(PACKS).sort());
+  assert.deepEqual(readdirSync(insights).sort(), Object.keys(INSIGHTS).sort());
 });
 
 for (const [folder, hash] of Object.entries(THEMES)) {
@@ -58,3 +66,13 @@ test('the html sample pack shows both order-steps layouts', () => {
   const { pack } = validatePackBytes(readFileSync(new URL('kerangka-html/pack.json', packs)), { folder: 'kerangka-html' });
   assert.deepEqual([...new Set(pack.items.map((i) => i.spec.layout))].sort(), ['inline', 'list']);
 });
+
+for (const [folder, hash] of Object.entries(INSIGHTS)) {
+  test(`example insight ${folder} passes every rule, has its pinned content hash and equals the launch copy`, () => {
+    const bytes = readFileSync(new URL(`${folder}/insight.json`, insights));
+    const { insight, errors } = validateInsightBytes(bytes, { folder });
+    assert.deepEqual(errors, []);
+    assert.equal(contentHash(insight), hash);
+    assert.deepEqual(readFileSync(new URL(`../insights/${folder}/insight.json`, root)), bytes);
+  });
+}

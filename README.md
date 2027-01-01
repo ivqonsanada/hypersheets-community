@@ -10,6 +10,7 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 
 - `themes/<slug>/theme.json`: tema yang sudah diterima.
 - `packs/<slug>/pack.json`: paket latihan yang sudah diterima.
+- `insights/<slug>/insight.json`: mod insight yang sudah diterima.
 - `examples/`: contoh tema dan paket yang lengkap (lihat [Contoh](#contoh)). Gambar pratinjaunya ada di `examples/previews/`. Folder `examples/` enggak pernah diterbitkan.
 - `schemas/theme.schema.json` dan `schemas/pack.schema.json`: JSON Schema untuk editor, supaya kunci dan formatnya langsung dicek saat kamu mengetik.
 - `tools/`: alat pengecek tanpa dependensi (Node 22): validasi tema dan paket, aturan kontras, dan hash isi.
@@ -19,6 +20,10 @@ Repositori ini tempat komunitas membuat tema dan paket latihan untuk Hyper Sheet
 ### Paket latihan
 
 Paket adalah kumpulan pendek 3 sampai 30 soal latihan dalam empat jenis soal yang sudah ada di aplikasi: menyusun urutan (`order-steps`), memilah ke wadah (`sort-bins`), memasangkan (`match-pairs`), dan mengetuk baris yang salah (`click-the-line`). Aplikasi menilainya di browser dengan mesin soalnya sendiri, hanya dari isi `pack.json`. Tidak ada kode dari paket yang dijalankan. Kemajuan belajar disimpan di perangkat pelajar, bukan di akunnya, dan paket enggak memberi XP, koin, atau lencana.
+
+### Mod insight
+
+Mod insight adalah resep untuk satu grafik tentang sebuah kelas, dibuat misalnya oleh mahasiswa untuk skripsi atau riset belajar online. Isinya hanya pilihan: apa yang diukur, dikelompokkan menurut apa, dan berapa hari. Hyper Sheets yang menghitung. Resepnya terbuka untuk siapa saja, sedangkan hasilnya hanya untuk pengajar kelas yang menyalakannya. Lihat bagian Mod insight di [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Contoh
 
@@ -67,7 +72,7 @@ Setelah menekan Periksa, pelajar melihat tanda mana yang tepat dan mana yang bel
 
 ### Cara tema dan paket masuk ke aplikasi
 
-1. Kamu membuka pull request yang mengubah satu folder saja, di `themes/` atau di `packs/`.
+1. Kamu membuka pull request yang mengubah satu folder saja, di `themes/`, `packs/`, atau `insights/`.
 2. CI mengecek skema, aturan tiap jenis (kontras dan warna benar-salah untuk tema, aturan soal dan teks untuk paket), bahwa `author.github` adalah akun yang membuka PR, dan sign-off DCO di setiap commit.
 3. Pemilik Hyper Sheets membaca setiap PR sebelum apa pun dirilis.
 4. Setelah di-merge, Hyper Sheets menerbitkannya dari sisinya sendiri. Merge belum berarti terbit, dan yang sudah terbit bisa ditarik lagi.
@@ -78,7 +83,7 @@ Langkah lengkapnya ada di [CONTRIBUTING.md](CONTRIBUTING.md). Laporan celah keam
 
 ### Lisensi
 
-Alat, skema, dan workflow memakai lisensi MIT ([LICENSE](LICENSE)). Setiap tema di `themes/` dan setiap paket di `packs/` memakai CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md)).
+Alat, skema, dan workflow memakai lisensi MIT ([LICENSE](LICENSE)). Setiap tema di `themes/`, setiap paket di `packs/`, dan setiap insight di `insights/` memakai CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md), [insights/LICENSE.md](insights/LICENSE.md)).
 
 ## English
 
@@ -88,6 +93,7 @@ This repository is where the community makes themes and practice packs for Hyper
 
 - `themes/<slug>/theme.json`: accepted themes.
 - `packs/<slug>/pack.json`: accepted practice packs.
+- `insights/<slug>/insight.json`: accepted insight mods.
 - `examples/`: complete sample themes and packs (see [Examples](#examples)). The preview pictures are in `examples/previews/`. The `examples/` folder is never published.
 - `schemas/theme.schema.json` and `schemas/pack.schema.json`: JSON Schemas for editors, so keys and formats are checked as you type.
 - `tools/`: zero-dependency checkers (Node 22): theme and pack validation, the contrast rules and the content hash.
@@ -97,6 +103,10 @@ This repository is where the community makes themes and practice packs for Hyper
 ### Practice packs
 
 A pack is a short set of 3 to 30 practice puzzles in four puzzle kinds the app already has: put steps in order (`order-steps`), sort into bins (`sort-bins`), match pairs (`match-pairs`) and tap the wrong line (`click-the-line`). The app grades them in the browser with its own puzzle engine, from the contents of `pack.json` alone. No code from a pack runs. Progress is kept on the learner's device, not on their account, and a pack gives no XP, coins or badges.
+
+### Insight mods
+
+An insight mod is a recipe for one chart about a class, made for example by a student for a thesis or for research on online learning. It holds only choices: what is measured, how it is grouped and over how many days. Hyper Sheets computes it. The recipe is open to everyone; the result is only for the teachers of a class that turned it on. See Insight mods in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Examples
 
@@ -145,7 +155,7 @@ After pressing Periksa (Check), the learner sees which marks are right and which
 
 ### How a theme or a pack reaches the app
 
-1. You open a pull request that changes one folder only, in `themes/` or in `packs/`.
+1. You open a pull request that changes one folder only, in `themes/`, `packs/` or `insights/`.
 2. CI checks the schema, the rules of each kind (contrast and the right and wrong colours for themes, the puzzle and text rules for packs), that `author.github` is the account that opened the PR, and the DCO sign-off on every commit.
 3. The Hyper Sheets owner reviews every PR before anything ships.
 4. After the merge, Hyper Sheets publishes it from its own side. A merge is not a release, and anything published can be withdrawn.
@@ -156,4 +166,4 @@ The full steps are in [CONTRIBUTING.md](CONTRIBUTING.md). Security reports: [SEC
 
 ### Licence
 
-The tools, schemas and workflows are under the MIT licence ([LICENSE](LICENSE)). Every theme in `themes/` and every pack in `packs/` is under CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md)).
+The tools, schemas and workflows are under the MIT licence ([LICENSE](LICENSE)). Every theme in `themes/`, every pack in `packs/` and every insight in `insights/` is under CC BY 4.0 ([themes/LICENSE.md](themes/LICENSE.md), [packs/LICENSE.md](packs/LICENSE.md), [insights/LICENSE.md](insights/LICENSE.md)).
