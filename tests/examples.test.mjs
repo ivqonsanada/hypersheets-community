@@ -32,6 +32,9 @@ const PACKS = {
 const INSIGHTS = {
   'latihan-paling-sulit': 'd3cccd454dd5d627e4fd1edf3160dd99f8553ae581d8b615937958dc73b8f5bd',
   'murid-aktif-mingguan': '9c2527f9cc972d06864ab3bf5cc690bf2dfee2a4ca26c493962d4c81d6ee7051',
+  'percobaan-per-topik': 'c6ea0dc8ff142a4f6e0c3ee92d5009f222208c9492f0dfbb53649799dd640f3f',
+  'berhasil-per-latihan': '6a0c05d72df50335047eebdc3997c96f29cbd73fd2cf758678ab44fcf934fd8a',
+  'ritme-latihan': '58db660832b03f1427a418ec35736fa77e87eb9d1d283e1f5404aed14f437bd3',
 };
 
 test('every sample theme, pack and insight folder is pinned here', () => {

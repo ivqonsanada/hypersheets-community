@@ -243,6 +243,19 @@ Yang dijaga aplikasi, apa pun isi resepnya:
 - hanya orang yang memang boleh melihat progres murid di kelas itu yang melihat hasilnya;
 - hasilnya angka per kelompok, tanpa nama murid, dan kelompok dengan kurang dari 10 murid disembunyikan.
 
+#### Coba resepmu di kelas buatan
+
+Kamu enggak butuh akun, kelas, atau data murid. Yang kamu butuhkan hanya Node 22 dan salinan repositori ini. `tools/preview.mjs` menghitung resepmu di sebuah kelas buatan dengan aturan yang sama seperti server Hyper Sheets, lalu menggambar grafiknya.
+
+1. Mulai dari satu pertanyaan yang bisa ditindaklanjuti pengajar, misalnya "latihan mana yang perlu dibahas ulang?".
+2. Salin contoh yang paling dekat dari `examples/insights/`, lalu ganti `slug`, `title`, `description`, `author`, dan resepnya.
+3. Lihat hasilnya: `node tools/preview.mjs insights/nama-insightmu/insight.json`. Tambahkan `--html pratinjau.html` untuk membukanya di browser, dan `--lang en` untuk teks Inggrisnya.
+4. Coba kelas lain: `--seed 2` membuat kelas yang berbeda, dan `--students 12` membuat kelas kecil. Di kelas kecil banyak angka disembunyikan, jadi pastikan judul dan deskripsimu tetap masuk akal.
+5. Baca grafiknya sebagai pengajar. Kalau kamu sendiri enggak tahu harus berbuat apa setelah melihatnya, ubah pertanyaannya.
+6. Hapus berkas pratinjau sebelum membuka PR, karena PR-mu hanya boleh berisi satu folder.
+
+Kelas buatan berisi kasus yang juga ada di kelas sungguhan: latihan yang baru dicapai sedikit murid, minggu ujian yang sepi, dan murid yang masuk belakangan. Angkanya dibuat oleh program, jadi jangan dipakai sebagai hasil riset. `--json` menampilkan angkanya dalam bentuk yang dikirim server.
+
 Butuh ukuran yang belum ada? Buka issue dan tulis pertanyaan yang ingin kamu jawab. Memakai hasil insight untuk skripsi atau publikasi adalah riset, jadi perlu studi yang terdaftar di Hyper Sheets dan persetujuan peserta.
 
 Kode galat insight: `FILE_TOO_LARGE`, `JSON_ENCODING`, `JSON_PARSE`, `JSON_DUPLICATE_KEY`, `JSON_NUMBER`, `TYPE`, `KEY_UNKNOWN`, `KEY_MISSING`, `SCHEMA_VERSION`, `SLUG_FORMAT`, `SLUG_FOLDER`, `AUTHOR_LOGIN`, `LICENSE`, `TEXT_LENGTH`, `TEXT_CHAR`, `TEXT_URL`, `TEXT_EMAIL`, `TEXT_DIGITS`, `TEXT_INVITE`, `TEXT_WORD`, `METRIC`, `GROUP_BY`, `WINDOW`, `CHART`. Artinya ada di awal `tools/lib/insight.mjs`.
@@ -429,6 +442,19 @@ What the app guards, whatever the recipe says:
 - an insight is off until a teacher turns it on in their class;
 - only people who may already see student progress in that class see the result;
 - the result is numbers per group, without student names, and a group with fewer than 10 students is hidden.
+
+#### Try your recipe on a made-up class
+
+You need no account, no class and no student data, only Node 22 and a copy of this repository. `tools/preview.mjs` counts your recipe on a made-up class by the same rules as the Hyper Sheets server, then draws the chart.
+
+1. Start from one question a teacher can act on, such as "which exercise should we go over again?".
+2. Copy the closest example from `examples/insights/`, then change `slug`, `title`, `description`, `author` and the recipe.
+3. Look at the result: `node tools/preview.mjs insights/your-insight/insight.json --lang en`. Add `--html preview.html` to open it in a browser, and leave out `--lang en` for the Indonesian text.
+4. Try other classes: `--seed 2` makes a different one, and `--students 12` a small one. Many numbers are hidden in a small class, so check that your title and description still make sense.
+5. Read the chart as the teacher. If you would not know what to do after seeing it, change the question.
+6. Delete the preview file before you open the PR, because your PR may hold one folder only.
+
+The made-up class has the cases a real one has: exercises few students have reached, a quiet exam week, and students who joined late. A program made its numbers, so never use them as research results. `--json` prints the numbers in the shape the server sends.
 
 Need a measure that is not there? Open an issue with the question you want to answer. Using an insight's results in a thesis or a publication is research, so it needs a study registered with Hyper Sheets and the consent of its participants.
 

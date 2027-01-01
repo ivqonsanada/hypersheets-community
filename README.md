@@ -44,6 +44,14 @@ Paket, masing-masing untuk pemula:
 - `examples/packs/metode-array/pack.json` (Metode Array JavaScript): `match-pairs` saja, dengan kartu pengecoh dan `intro` berisi kode.
 - `examples/packs/cari-salah-python/pack.json` (Cari yang Salah di Python): `click-the-line` saja, dengan satu atau dua baris salah, `decoys`, dan `tell_count`.
 
+Mod insight, masing-masing bisa dicoba dengan `node tools/preview.mjs <berkas>` di kelas buatan, tanpa data murid:
+
+- `examples/insights/latihan-paling-sulit/insight.json`: `fail_rate` per latihan.
+- `examples/insights/berhasil-per-latihan/insight.json`: `pass_share` per latihan.
+- `examples/insights/percobaan-per-topik/insight.json`: `tries_to_pass` per kategori.
+- `examples/insights/murid-aktif-mingguan/insight.json`: `active_students` per minggu, sebagai garis.
+- `examples/insights/ritme-latihan/insight.json`: `runs` per minggu, sebagai batang.
+
 ### Pratinjau
 
 Begini tampilannya di aplikasi. Semua gambar diambil di halaman paket latihan (`/komunitas/paket`).
@@ -126,6 +134,14 @@ Packs, each for beginners:
 - `examples/packs/pilah-css/pack.json` (Sorting CSS Rules): `sort-bins` only, with two and three bins, `hint` and `sample`.
 - `examples/packs/metode-array/pack.json` (JavaScript Array Methods): `match-pairs` only, with decoy cards and an `intro` holding code.
 - `examples/packs/cari-salah-python/pack.json` (Spot the Mistake in Python): `click-the-line` only, with one or two wrong lines, `decoys` and `tell_count`.
+
+Insight mods, each of which you can try with `node tools/preview.mjs <file> --lang en` on a made-up class, with no student data:
+
+- `examples/insights/latihan-paling-sulit/insight.json`: `fail_rate` by exercise.
+- `examples/insights/berhasil-per-latihan/insight.json`: `pass_share` by exercise.
+- `examples/insights/percobaan-per-topik/insight.json`: `tries_to_pass` by category.
+- `examples/insights/murid-aktif-mingguan/insight.json`: `active_students` by week, as a line.
+- `examples/insights/ritme-latihan/insight.json`: `runs` by week, as bars.
 
 ### Preview
 

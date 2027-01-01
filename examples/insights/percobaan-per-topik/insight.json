@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "slug": "percobaan-per-topik",
+  "title": {
+    "id": "Percobaan sampai berhasil",
+    "en": "Tries until it works"
+  },
+  "description": {
+    "id": "Rata-rata berapa kali murid mencoba sebuah latihan sampai berhasil, per topik. Angka tinggi bisa berarti topiknya butuh contoh tambahan.",
+    "en": "How many runs students need on average before an exercise passes, by topic. A high number can mean the topic needs more examples."
+  },
+  "author": {
+    "github": "ivqonsanada"
+  },
+  "license": "CC-BY-4.0",
+  "metric": "tries_to_pass",
+  "group_by": "category",
+  "window_days": 84,
+  "chart": "bar"
+}
