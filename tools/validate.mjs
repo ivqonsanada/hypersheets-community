@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Validate theme and pack files:
-//   node tools/validate.mjs themes/<slug>/theme.json packs/<slug>/pack.json [...]
-// The file name picks the check (theme.json or pack.json), and the folder a
+// Validate theme, pack and insight files:
+//   node tools/validate.mjs themes/<slug>/theme.json packs/<slug>/pack.json insights/<slug>/insight.json [...]
+// The file name picks the check (theme.json, pack.json or insight.json), and the folder a
 // file sits in must equal its slug. Prints the slug and content hash of each
 // valid file, or each error with its code. Exit code 1 on any error.
 
@@ -9,6 +9,7 @@ import { lstatSync, readFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import { validateThemeBytes } from './lib/theme.mjs';
 import { validatePackBytes } from './lib/pack.mjs';
+import { validateInsightBytes } from './lib/insight.mjs';
 import { contentHash } from './lib/canonical.mjs';
 
 const CHECKS = {
@@ -20,11 +21,15 @@ const CHECKS = {
     const { pack, errors } = validatePackBytes(bytes, { folder });
     return { value: pack, errors };
   },
+  'insight.json': (bytes, folder) => {
+    const { insight, errors } = validateInsightBytes(bytes, { folder });
+    return { value: insight, errors };
+  },
 };
 
 const files = process.argv.slice(2);
 if (files.length === 0) {
-  console.error('usage: node tools/validate.mjs <themes/slug/theme.json | packs/slug/pack.json> [...]');
+  console.error('usage: node tools/validate.mjs <themes/slug/theme.json | packs/slug/pack.json | insights/slug/insight.json> [...]');
   process.exit(2);
 }
 
@@ -33,7 +38,7 @@ for (const file of files) {
   const check = CHECKS[basename(file)];
   if (!check) {
     failed = true;
-    console.error(`FAIL ${file}\n  FILE_NAME: the file must be named theme.json or pack.json`);
+    console.error(`FAIL ${file}\n  FILE_NAME: the file must be named theme.json, pack.json or insight.json`);
     continue;
   }
   const stat = lstatSync(file, { throwIfNoEntry: false });

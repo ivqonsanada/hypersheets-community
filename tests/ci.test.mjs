@@ -97,7 +97,7 @@ test('a PR touching two theme folders is refused', () => {
     r.commit('two themes');
     const res = capture(ci, ['--base', r.base], r.dir);
     assert.equal(res.code, 1);
-    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/ and packs\/ \("themes\/dua", "themes\/satu"\)/);
+    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/, packs\/ and insights\/ \("themes\/dua", "themes\/satu"\)/);
   } finally {
     r.done();
   }
@@ -255,7 +255,7 @@ test('a PR changing a theme and a pack, or two packs, is refused: one folder acr
     r.commit('a theme and a pack');
     let res = capture(ci, ['--base', r.base], r.dir);
     assert.equal(res.code, 1);
-    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/ and packs\/ \("packs\/memilah", "themes\/bawaan"\)/);
+    assert.match(res.err, /REFUSED: this PR touches 2 folders across themes\/, packs\/ and insights\/ \("packs\/memilah", "themes\/bawaan"\)/);
 
     const mid = r.g(['rev-parse', 'HEAD']);
     r.write('packs/satu/pack.json', packAs('satu'));
@@ -293,7 +293,7 @@ test('an invalid pack fails with its error codes, read from the commit', () => {
     assert.equal(res.code, 1);
     assert.match(res.err, /invalid +pack +"packs\/lain\/pack.json"/);
     assert.match(res.err, /SLUG_FOLDER/);
-    assert.match(res.err, /"packs\/README.md" is outside themes\/ and packs\/, and is not a repository file/);
+    assert.match(res.err, /"packs\/README.md" is outside themes\/, packs\/ and insights\/, and is not a repository file/);
   } finally {
     r.done();
   }
@@ -371,7 +371,7 @@ test('release mode writes packs with their hashes beside themes, and nothing whe
       { slug: 'memilah', hash: contentHash(JSON.parse(packAs('memilah'))), path: 'packs/memilah/pack.json' },
       { slug: 'sama', hash: contentHash(JSON.parse(packAs('sama'))), path: 'packs/sama/pack.json' },
     ]);
-    assert.match(res.out, /Wrote 1 theme\(s\) and 2 pack\(s\)/);
+    assert.match(res.out, /Wrote 1 theme\(s\), 2 pack\(s\) and 0 insight\(s\)/);
 
     r.write('packs/rusak/pack.json', packAs('memilah'));
     const bad = r.commit('slug mismatch');

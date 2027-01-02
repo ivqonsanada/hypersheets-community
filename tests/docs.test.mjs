@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { CONTRAST_RULES } from '../tools/lib/contrast.mjs';
 import { TOKEN_KEYS } from '../tools/lib/theme.mjs';
 import { KINDS, LANGUAGES, PACK_ERROR_CODES, TOPICS } from '../tools/lib/pack.mjs';
+import { CHARTS, GROUPS, INSIGHT_ERROR_CODES, METRICS, WINDOWS } from '../tools/lib/insight.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const docs = ['README.md', 'CONTRIBUTING.md', 'SECURITY.md', 'OWNER-SETUP.md', 'themes/LICENSE.md', 'packs/LICENSE.md', '.github/PULL_REQUEST_TEMPLATE.md'];
@@ -38,6 +39,18 @@ test('CONTRIBUTING lists every pack error code, kind, topic and language', () =>
   const text = read('CONTRIBUTING.md');
   for (const value of [...PACK_ERROR_CODES, ...KINDS, ...TOPICS, ...LANGUAGES]) {
     assert.ok(text.includes(`\`${value}\``), value);
+  }
+});
+
+test('CONTRIBUTING lists every insight choice in both languages, and its error codes', () => {
+  const text = read('CONTRIBUTING.md');
+  for (const part of text.split('\n## English\n')) {
+    for (const value of [...METRICS, ...GROUPS, ...WINDOWS, ...CHARTS]) {
+      assert.ok(part.includes(`\`${value}\``), String(value));
+    }
+  }
+  for (const code of INSIGHT_ERROR_CODES) {
+    assert.ok(text.includes(`\`${code}\``), code);
   }
 });
 

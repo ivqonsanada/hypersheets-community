@@ -1,13 +1,13 @@
 <!-- Indonesian first, English below. Hapus yang enggak perlu. -->
 
-## Tema atau paket / Theme or pack
+## Tema, paket, atau insight / Theme, pack or insight
 
-- Folder: `themes/<slug>/` atau / or `packs/<slug>/`
+- Folder: `themes/<slug>/` atau / or `packs/<slug>/` atau / or `insights/<slug>/`
 - Hash (dari / from `node tools/validate.mjs`):
 
 ## Cek / Checklist
 
-- [ ] PR ini hanya mengubah satu folder di `themes/` atau `packs/`, dan folder itu hanya berisi `theme.json` atau `pack.json`. / This PR changes one folder in `themes/` or `packs/` only, and that folder holds only `theme.json` or `pack.json`.
+- [ ] PR ini hanya mengubah satu folder di `themes/`, `packs/`, atau `insights/`, dan folder itu hanya berisi `theme.json`, `pack.json`, atau `insight.json`. / This PR changes one folder in `themes/`, `packs/` or `insights/` only, and that folder holds only `theme.json`, `pack.json` or `insight.json`.
 - [ ] `slug` sama dengan nama folder. / `slug` equals the folder name.
 - [ ] `node tools/validate.mjs` lolos untuk berkas itu. / passes for that file.
 - [ ] Setiap commit punya `Signed-off-by:` (`git commit -s`). / Every commit is signed off.

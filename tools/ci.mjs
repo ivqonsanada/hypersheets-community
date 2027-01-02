@@ -3,12 +3,12 @@
 //
 //   node tools/ci.mjs --base <ref> [--head <ref>] [--repo <dir>] [--author <login>]
 //     Pull request check. Lists the paths changed since the merge base and
-//     refuses the PR when it touches more than one folder across themes/ and
-//     packs/ together, or anything outside themes/, packs/ and the repository
+//     refuses the PR when it touches more than one folder across themes/, packs/
+//     and insights/ together, or anything outside them and the repository
 //     files. Repository files (tools/, schemas/, .github/ with the PR template,
 //     tests/, examples/, every Markdown file at the root such as README,
 //     CONTRIBUTING and SECURITY, the licence notices and the root config) may
-//     be changed only by the code owner: a loud notice says so. Validates each changed theme or pack from the head
+//     be changed only by the code owner: a loud notice says so. Validates each changed theme, pack or insight from the head
 //     commit (never from the working tree) and prints its kind, slug and hash.
 //     Lists the owner-look matches (social hosts, @handles, words such as dm or
 //     wa) for the owner to read; that list is advisory and never refuses.
@@ -24,9 +24,9 @@
 //     authorship is skipped with a note.
 //
 //   node tools/ci.mjs --release --base <before> --head <after> --out <dir>
-//     After a push to main. Validates every theme and pack the push changed
+//     After a push to main. Validates every theme, pack and insight the push changed
 //     and writes <out>/themes/<slug>/theme.json, <out>/packs/<slug>/pack.json,
-//     each beside its .canonical-sha256, and <out>/release.json. Writes
+//     <out>/insights/<slug>/insight.json, each beside its .canonical-sha256, and <out>/release.json. Writes
 //     nothing when any of them fails.
 //
 // Exit codes: 0 passed, 1 refused or invalid, 2 usage or git error.
@@ -38,17 +38,19 @@ import { fileURLToPath } from 'node:url';
 import { changedPaths, readBlob, resolveBase, resolveCommit, treeEntry } from './lib/git.mjs';
 import { LOGIN_PATTERN, validateThemeBytes } from './lib/theme.mjs';
 import { validatePackBytes } from './lib/pack.mjs';
+import { validateInsightBytes } from './lib/insight.mjs';
 import { contentHash } from './lib/canonical.mjs';
 import { ownerLook } from './lib/owner-look.mjs';
 
-/** The two kinds of community folder: where they live, their one file, and its check. */
+/** The kinds of community folder: where they live, their one file, and its check. */
 const KINDS = {
   theme: { dir: 'themes', file: 'theme.json', check: (bytes, folder) => { const r = validateThemeBytes(bytes, { folder }); return { value: r.theme, errors: r.errors }; } },
   pack: { dir: 'packs', file: 'pack.json', check: (bytes, folder) => { const r = validatePackBytes(bytes, { folder }); return { value: r.pack, errors: r.errors }; } },
+  insight: { dir: 'insights', file: 'insight.json', check: (bytes, folder) => { const r = validateInsightBytes(bytes, { folder }); return { value: r.insight, errors: r.errors }; } },
 };
 const OWNER_FILES = new Set([
   'package.json', 'LICENSE', '.gitignore', '.gitattributes',
-  'themes/LICENSE.md', 'themes/.gitkeep', 'packs/LICENSE.md', 'packs/.gitkeep',
+  'themes/LICENSE.md', 'themes/.gitkeep', 'packs/LICENSE.md', 'packs/.gitkeep', 'insights/LICENSE.md', 'insights/.gitkeep',
 ]);
 const OWNER_DIRS = ['tools/', 'schemas/', '.github/', 'tests/', 'examples/'];
 /** Doc files at the root (README.md, CONTRIBUTING.md, SECURITY.md and any other): owner-only, like schemas/. */
@@ -251,10 +253,10 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
 
   if (!args.release) {
     if (folders.size > 1) {
-      refuse(`this PR touches ${folders.size} folders across themes/ and packs/ (${[...folders.keys()].map(q).join(', ')}); a PR may change one folder only`);
+      refuse(`this PR touches ${folders.size} folders across themes/, packs/ and insights/ (${[...folders.keys()].map(q).join(', ')}); a PR may change one folder only`);
     }
     for (const p of buckets.outside) {
-      refuse(`${q(p)} is outside themes/ and packs/, and is not a repository file`);
+      refuse(`${q(p)} is outside themes/, packs/ and insights/, and is not a repository file`);
     }
     if (buckets.owner.length > 0) {
       const bar = '!'.repeat(72);
@@ -334,7 +336,7 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
     }
   }
   if (results.length === 0) {
-    log('No theme or pack changed.');
+    log('No theme, pack or insight changed.');
   }
 
   // Advisory only: listed for the owner, never a reason to refuse.
@@ -349,9 +351,9 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
   if (env.GITHUB_STEP_SUMMARY) {
     const rows = results.map((r) => `| ${r.kind} | ${mdCode(r.folder)} | ${r.status} | ${r.hash ? mdCode(r.hash) : (r.errors ?? []).map((e) => mdCode(e.code)).join(', ')} |`);
     const summary = [
-      `### Themes and packs at ${head.slice(0, 12)}`,
+      `### Themes, packs and insights at ${head.slice(0, 12)}`,
       '',
-      rows.length ? '| Kind | Folder | Status | Content hash or errors |\n| --- | --- | --- | --- |\n' + rows.join('\n') : 'No theme or pack changed.',
+      rows.length ? '| Kind | Folder | Status | Content hash or errors |\n| --- | --- | --- | --- |\n' + rows.join('\n') : 'No theme, pack or insight changed.',
       buckets.owner.length && !args.release ? '\n**Owner review needed:** this change touches repository files.' : '',
       looks.length ? ownerLookSummary(looks) : '',
       '',
@@ -374,9 +376,9 @@ export function run(argv, { cwd: defaultCwd = process.cwd(), log = console.log, 
         writeFileSync(join(out, dir, r.slug, `${file}.canonical-sha256`), `${r.hash}\n`);
       }
       const list = (kind) => ok.filter((r) => r.kind === kind).map((r) => ({ slug: r.slug, hash: r.hash, path: r.path }));
-      const manifest = { commit: head, themes: list('theme'), packs: list('pack') };
+      const manifest = { commit: head, themes: list('theme'), packs: list('pack'), insights: list('insight') };
       writeFileSync(join(out, 'release.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-      log(`Wrote ${manifest.themes.length} theme(s) and ${manifest.packs.length} pack(s) to ${out}`);
+      log(`Wrote ${manifest.themes.length} theme(s), ${manifest.packs.length} pack(s) and ${manifest.insights.length} insight(s) to ${out}`);
     }
   }
   return 0;
